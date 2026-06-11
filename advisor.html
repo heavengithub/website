@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Wealth Advisor — Hierarchy</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+/* ── ADVISOR: Claude.ai layout · site palette ────────────────── */
+body { height:100vh; overflow:hidden; background:var(--parchment); }
+
+.av-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100vh;
+  padding-top: var(--nav-h);
+}
+
+/* ── LEFT RAIL (history only, like Claude) ───────────────────── */
+.av-rail {
+  background: var(--white);
+  border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.av-rail-head {
+  padding: 1rem 1.2rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.av-rail-logo {
+  font-family: var(--serif);
+  font-size: 0.88rem; font-weight: 400;
+  color: var(--forest); letter-spacing: 0.03em;
+}
+.av-rail-logo span { color: var(--gold); }
+.av-new-btn {
+  width: 24px; height: 24px;
+  background: transparent; border: 1px solid var(--rule-md);
+  color: var(--fog); font-size: 1rem; line-height: 1;
+  cursor: none; transition: all .18s;
+  display: flex; align-items: center; justify-content: center;
+}
+.av-new-btn:hover { background: var(--gold-tint); border-color: var(--gold-line2); color: var(--gold); }
+
+.av-rail-label {
+  padding: 0.7rem 1.2rem 0.35rem;
+  font-size: 0.52rem; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--dust); flex-shrink: 0;
+}
+.av-history { flex:1; overflow-y:auto; padding: 0 0.5rem 1rem; }
+.av-history::-webkit-scrollbar { width:2px; }
+.av-history::-webkit-scrollbar-thumb { background:var(--linen); }
+
+.av-hist-item {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0;
+  border-left: 2px solid transparent;
+  margin-bottom: 0.1rem;
+  cursor: none; transition: all .15s;
+}
+.av-hist-item:hover { background:var(--cream); }
+.av-hist-item.active { border-left-color:var(--gold); background:var(--gold-tint); }
+.av-hist-title { font-size:0.68rem; color:var(--slate); font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.av-hist-time  { font-size:0.54rem; color:var(--dust); margin-top:0.06rem; }
+
+/* ── MAIN CHAT (Claude.ai style) ─────────────────────────────── */
+.av-main {
+  display: flex; flex-direction: column;
+  background: var(--parchment); overflow: hidden;
+}
+
+/* Thin top bar */
+.av-topbar {
+  padding: 0.55rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--white);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.av-agent { display:flex; align-items:center; gap:0.65rem; }
+.av-dot-wrap {
+  width:26px; height:26px; border-radius:50%;
+  background:var(--forest);
+  display:flex; align-items:center; justify-content:center;
+}
+.av-dot-wrap span { font-family:var(--serif); font-size:0.72rem; color:var(--gold-lt); }
+.av-agent-name  { font-size:0.74rem; font-weight:500; color:var(--forest); }
+.av-agent-sub   { font-size:0.52rem; color:var(--dust); display:flex; align-items:center; gap:0.28rem; margin-top:0.04rem; }
+.av-online      { width:5px; height:5px; border-radius:50%; background:var(--sage); animation:breathe 2.5s ease-in-out infinite; }
+.av-topbar-right { display:flex; gap:0.35rem; }
+.av-tbtn {
+  font-size:0.52rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase;
+  padding:0.26rem 0.65rem; border:1px solid var(--rule);
+  background:transparent; color:var(--fog); cursor:none; transition:all .15s;
+}
+.av-tbtn:hover { color:var(--forest); border-color:var(--rule-md); }
+.av-loc-btn {
+  font-size:0.52rem; font-weight:500; letter-spacing:0.08em; text-transform:uppercase;
+  padding:0.26rem 0.75rem; border:1px solid var(--gold-line2);
+  background:var(--gold-tint); color:var(--gold); cursor:none; transition:all .18s;
+  display:flex; align-items:center; gap:0.28rem;
+}
+.av-loc-btn:hover { background:rgba(150,113,10,.14); }
+.av-loc-dot { width:5px; height:5px; border-radius:50%; background:var(--dust); transition:background .3s; }
+
+/* ── SCROLL AREA ─────────────────────────────────────────────── */
+.av-scroll {
+  flex:1; overflow-y:auto;
+  display:flex; flex-direction:column; align-items:center;
+  padding: 0 1rem 1rem;
+  scroll-behavior:smooth;
+}
+.av-scroll::-webkit-scrollbar { width:2px; }
+.av-scroll::-webkit-scrollbar-thumb { background:var(--linen); }
+
+/* ── WELCOME (Claude.ai centered) ────────────────────────────── */
+.av-welcome {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  flex:1; text-align:center;
+  padding:2.5rem 1rem;
+  max-width:680px; width:100%;
+  animation: avFade .5s ease both;
+}
+@keyframes avFade { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+
+.av-welcome-eyebrow {
+  font-size:0.54rem; font-weight:400; letter-spacing:0.3em;
+  text-transform:uppercase; color:var(--gold);
+  display:flex; align-items:center; gap:0.7rem; margin-bottom:1.3rem;
+}
+.av-welcome-eyebrow::before,
+.av-welcome-eyebrow::after { content:''; display:block; width:1.6rem; height:1px; background:var(--gold); }
+
+.av-welcome-h {
+  font-family:var(--serif);
+  font-size:clamp(1.8rem,3.5vw,2.6rem);
+  font-weight:300; line-height:1.18; color:var(--forest);
+  margin-bottom:0.65rem;
+}
+.av-welcome-h em { font-style:italic; color:var(--gold-md); }
+.av-welcome-p {
+  font-size:0.8rem; color:var(--fog); font-weight:300;
+  line-height:1.88; max-width:460px; margin:0 auto 2.2rem;
+}
+.av-starters {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:0.5rem; width:100%; max-width:580px;
+}
+.av-sc {
+  background:var(--white); border:1px solid var(--rule);
+  padding:0.8rem 0.95rem; text-align:left; cursor:none;
+  transition:all .2s; position:relative; overflow:hidden;
+}
+.av-sc::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease); }
+.av-sc:hover { background:var(--cream); }
+.av-sc:hover::before { transform:scaleX(1); }
+.av-sc-label { font-size:0.52rem; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.3rem; }
+.av-sc-text  { font-size:0.72rem; color:var(--slate); line-height:1.5; font-weight:300; }
+
+/* ── MESSAGE THREAD ──────────────────────────────────────────── */
+.av-thread {
+  width:100%; max-width:720px;
+  display:flex; flex-direction:column;
+  padding-top:1.4rem; display:none;
+}
+.av-msg { margin-bottom:1.1rem; display:flex; flex-direction:column; animation:avFade .3s ease both; }
+.av-msg.user      { align-items:flex-end; }
+.av-msg.assistant { align-items:flex-start; }
+
+.av-msg-meta {
+  font-size:0.52rem; color:var(--dust);
+  letter-spacing:.06em; margin-bottom:0.28rem;
+  display:flex; align-items:center; gap:0.35rem;
+}
+.av-msg-av {
+  width:15px; height:15px; border-radius:50%; background:var(--forest);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-family:var(--serif); font-size:0.48rem; color:var(--gold-lt); flex-shrink:0;
+}
+.av-bubble {
+  max-width:82%; padding:0.78rem 0.95rem;
+  font-size:0.8rem; line-height:1.8; font-weight:300;
+}
+.av-msg.user .av-bubble {
+  background:var(--forest); color:var(--on-dark) !important;
+}
+.av-msg.assistant .av-bubble {
+  background:var(--white); color:var(--forest); border:1px solid var(--rule);
+}
+/* Formatting inside bubbles */
+.av-bubble h4 { font-family:var(--serif); font-size:0.96rem; font-weight:400; color:var(--forest); margin:.55rem 0 .28rem; }
+.av-msg.user .av-bubble h4 { color:var(--on-dark); }
+.av-bubble p { margin-bottom:.42rem; }
+.av-bubble p:last-child { margin-bottom:0; }
+.av-bubble ul,
+.av-bubble ol { padding-left:.9rem; margin:.36rem 0; }
+.av-bubble li { margin-bottom:.2rem; font-size:.78rem; }
+.av-bubble strong { font-weight:600; color:var(--slate); }
+.av-msg.user .av-bubble strong { color:var(--gold-pale); }
+.av-bubble table { width:100%; border-collapse:collapse; margin:.38rem 0; font-size:.73rem; }
+.av-bubble td { padding:.25rem .5rem; border-bottom:1px solid var(--rule); }
+.av-bubble hr { border:none; border-top:1px solid var(--rule); margin:.45rem 0; }
+.av-bubble code { font-family:monospace; font-size:.75rem; background:var(--cream); padding:.1rem .3rem; }
+
+/* Typing indicator */
+.av-typing { display:none; align-items:flex-start; gap:.45rem; margin-bottom:1rem; width:100%; max-width:720px; }
+.av-typing-bub {
+  background:var(--white); border:1px solid var(--rule);
+  padding:.6rem .82rem; display:flex; align-items:center; gap:.26rem;
+}
+.av-typing-bub { box-shadow:0 2px 10px rgba(0,0,0,0.03); }
+.av-tdot { width:4px; height:4px; border-radius:50%; background:var(--dust); animation:tBounce 1.3s ease-in-out infinite; }
+.av-tdot:nth-child(2){animation-delay:.2s}
+.av-tdot:nth-child(3){animation-delay:.4s}
+@keyframes tBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+
+/* ── INPUT (Claude.ai bottom bar) ────────────────────────────── */
+.av-input-wrap {
+  flex-shrink:0;
+  padding:.9rem 1.5rem 1.1rem;
+  display:flex; flex-direction:column; align-items:center;
+  background:var(--parchment);
+}
+.av-input-inner { width:100%; max-width:720px; }
+.av-chips { display:flex; gap:.26rem; flex-wrap:wrap; margin-bottom:.55rem; justify-content:center; }
+.av-chip {
+  font-size:.52rem; letter-spacing:.05em;
+  padding:.17rem .52rem; border:1px solid var(--rule);
+  color:var(--fog); background:var(--parchment);
+  cursor:none; transition:all .14s; white-space:nowrap;
+}
+.av-chip:hover { border-color:var(--gold-line2); color:var(--gold); background:var(--gold-tint); }
+
+/* The Claude-style input box */
+.av-box {
+  display:flex; align-items:flex-end;
+  background:var(--white);
+  border:1.5px solid var(--rule-md);
+  transition:border-color .2s;
+  box-shadow:0 2px 12px rgba(24,28,16,.06);
+}
+.av-box:focus-within { border-color:var(--gold-md); box-shadow:0 2px 20px rgba(150,113,10,.1); }
+.av-ta {
+  flex:1; background:transparent; border:none;
+  color:var(--forest); font-family:var(--sans);
+  font-size:.84rem; font-weight:300;
+  padding:.78rem 1rem; outline:none; resize:none;
+  min-height:52px; max-height:160px; line-height:1.55;
+}
+.av-ta::placeholder { color:var(--dust); }
+.av-send {
+  width:40px; height:40px; flex-shrink:0;
+  background:var(--forest); border:none;
+  cursor:none; display:flex; align-items:center; justify-content:center;
+  align-self:flex-end; margin:6px 6px 6px 0;
+  transition:background .2s, transform .12s;
+}
+.av-send:hover:not(:disabled) { background:var(--gold); transform:translateY(-1px); }
+.av-send:disabled { background:var(--linen); cursor:default; }
+.av-send-arrow {
+  width:14px; height:14px;
+  border-right:1.5px solid #EDE9DF; border-top:1.5px solid #EDE9DF;
+  transform:rotate(45deg) translate(-2px,2px);
+}
+.av-foot { margin-top:.45rem; font-size:.52rem; color:var(--dust); letter-spacing:.05em; text-align:center; }
+
+/* Responsive */
+@media(max-width:900px){
+  body{overflow:auto;height:auto}
+  .av-shell{grid-template-columns:1fr;height:auto}
+  .av-rail{display:none}
+  .av-main{height:calc(100vh - var(--nav-h))}
+  .av-bubble{max-width:92%}
+  .av-starters{grid-template-columns:1fr}
+  .av-scroll,.av-input-wrap{padding-left:.8rem;padding-right:.8rem}
+}
+
+/* ── ADVISOR POPUP MODAL ─────────────────────────────────────── */
+.adv-modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(18,22,12,0.55);
+  backdrop-filter: blur(14px);
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.adv-modal-overlay.open { display: flex; animation: modalFadeIn .3s ease; }
+@keyframes modalFadeIn { from{opacity:0} to{opacity:1} }
+
+.adv-modal {
+  background: var(--white);
+  border: 1px solid var(--rule-md);
+  max-width: 440px; width: 100%;
+  position: relative;
+  box-shadow: 0 32px 80px rgba(18,22,12,.18);
+  animation: modalSlide .35s var(--ease);
+}
+@keyframes modalSlide { from{opacity:0;transform:translateY(20px) scale(.97)} to{opacity:1;transform:none} }
+
+/* Corner decorators */
+.adv-modal::before { content:''; position:absolute; top:0; left:0; width:1.8rem; height:1.8rem; border-top:1.5px solid var(--gold); border-left:1.5px solid var(--gold); pointer-events:none; }
+.adv-modal::after  { content:''; position:absolute; bottom:0; right:0; width:1.8rem; height:1.8rem; border-bottom:1.5px solid var(--gold); border-right:1.5px solid var(--gold); pointer-events:none; }
+
+.adv-modal-body { padding: 2.2rem 2rem; }
+
+.adv-modal-eyebrow {
+  font-size:.54rem; font-weight:600; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--gold);
+  display:flex; align-items:center; gap:.5rem;
+  margin-bottom:.9rem;
+}
+.adv-modal-eyebrow::before { content:''; width:1rem; height:1px; background:var(--gold); display:block; }
+
+.adv-modal-avatar-row {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.3rem; padding-bottom: 1.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.adv-modal-avatars { display: flex; }
+.adv-modal-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--forest); border: 2px solid var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size:.9rem; color:var(--gold-lt);
+  flex-shrink: 0;
+}
+.adv-modal-av:nth-child(2) { margin-left: -10px; background: var(--gold); color: var(--bark); }
+.adv-modal-av:nth-child(3) { margin-left: -10px; background: var(--slate); color: var(--on-dark); font-size:.8rem; }
+.adv-modal-av-info { flex:1; }
+.adv-modal-av-title { font-size:.8rem; font-weight:500; color:var(--forest); margin-bottom:.2rem; }
+.adv-modal-av-sub { font-size:.65rem; color:var(--fog); font-weight:300; }
+
+.adv-modal-h {
+  font-family: var(--serif);
+  font-size: 1.55rem; font-weight: 300;
+  color: var(--forest); line-height: 1.25;
+  margin-bottom: .6rem;
+}
+.adv-modal-h em { font-style: italic; color: var(--gold-md); }
+
+.adv-modal-p {
+  font-size: .8rem; color: var(--fog);
+  font-weight: 300; line-height: 1.82;
+  margin-bottom: 1.5rem;
+}
+
+.adv-modal-perks {
+  display: flex; flex-direction: column; gap: .45rem;
+  margin-bottom: 1.6rem;
+}
+.adv-modal-perk {
+  display: flex; align-items: flex-start; gap: .65rem;
+  padding: .55rem .7rem;
+  background: var(--parchment); border: 1px solid var(--rule);
+}
+.adv-modal-perk-icon { font-size: .8rem; flex-shrink: 0; margin-top:.02rem; }
+.adv-modal-perk-text strong { display:block; font-size:.74rem; font-weight:500; color:var(--forest); margin-bottom:.1rem; }
+.adv-modal-perk-text span   { font-size:.66rem; color:var(--fog); font-weight:300; }
+
+.adv-modal-cta {
+  width: 100%; padding: .88rem;
+  background: var(--forest); color: #EDE9DF !important;
+  border: none; font-family: var(--sans);
+  font-size: .66rem; font-weight: 500; letter-spacing: .14em;
+  text-transform: uppercase; cursor: none;
+  transition: background .28s; margin-bottom: .55rem;
+}
+.adv-modal-cta:hover { background: var(--gold); }
+
+.adv-modal-skip {
+  display: block; width: 100%; padding: .62rem;
+  background: transparent; border: 1px solid var(--rule);
+  color: var(--fog); font-family: var(--sans);
+  font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+  text-align: center; cursor: none; transition: all .2s;
+}
+.adv-modal-skip:hover { border-color: var(--rule-md); color: var(--forest); }
+
+.adv-modal-badge {
+  margin-top: .8rem; text-align: center;
+  font-size: .58rem; color: var(--dust);
+  letter-spacing: .05em;
+}
+
+/* ── VOICE CALL UI ───────────────────────────────────────────── */
+.voice-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 9000;
+  background: rgba(14,15,11,0.92);
+  backdrop-filter: blur(24px);
+  align-items: center; justify-content: center;
+  flex-direction: column;
+}
+.voice-overlay.open { display: flex; animation: voiceFadeIn .3s ease; }
+@keyframes voiceFadeIn { from{opacity:0} to{opacity:1} }
+
+.voice-panel {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0; text-align: center;
+  padding: 3.5rem 2.5rem;
+  position: relative;
+}
+
+/* Animated sound-wave rings */
+.voice-rings {
+  position: relative;
+  width: 120px; height: 120px;
+  margin-bottom: 2.5rem;
+}
+.voice-rings .ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(196,154,42,0.25);
+  animation: voiceRing 2.4s ease-out infinite;
+}
+.voice-rings .ring:nth-child(2) { animation-delay: .6s; }
+.voice-rings .ring:nth-child(3) { animation-delay: 1.2s; }
+.voice-rings .ring:nth-child(4) { animation-delay: 1.8s; }
+@keyframes voiceRing {
+  0%   { transform:scale(.6); opacity:0; }
+  30%  { opacity:1; }
+  100% { transform:scale(2.2); opacity:0; }
+}
+
+/* Central mic button */
+.voice-mic-btn {
+  position: absolute; inset: 50%; transform: translate(-50%,-50%);
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--forest); border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  cursor: none; transition: all .25s;
+  z-index: 2;
+}
+.voice-mic-btn.listening {
+  background: var(--gold);
+  box-shadow: 0 0 0 8px rgba(196,154,42,0.2);
+  animation: micPulse 1s ease-in-out infinite;
+}
+.voice-mic-btn.speaking {
+  background: #2D7A4A;
+  border-color: #2D7A4A;
+  box-shadow: 0 0 0 8px rgba(45,122,74,0.2);
+}
+@keyframes micPulse { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.08)} }
+
+.voice-mic-btn svg { pointer-events: none; }
+
+/* Waveform bars (active during listening/speaking) */
+.voice-wave {
+  display: flex; align-items: center; gap: 3px;
+  height: 40px; margin-bottom: 1.8rem;
+  opacity: 0; transition: opacity .3s;
+}
+.voice-wave.active { opacity: 1; }
+.voice-wave .bar {
+  width: 3px; border-radius: 2px;
+  background: var(--gold); min-height: 4px;
+  animation: waveBar 1s ease-in-out infinite;
+}
+.voice-wave.speaking .bar { background: #4CAF76; }
+.voice-wave .bar:nth-child(1){animation-delay:.0s;height:12px}
+.voice-wave .bar:nth-child(2){animation-delay:.1s;height:20px}
+.voice-wave .bar:nth-child(3){animation-delay:.2s;height:32px}
+.voice-wave .bar:nth-child(4){animation-delay:.1s;height:24px}
+.voice-wave .bar:nth-child(5){animation-delay:.3s;height:16px}
+.voice-wave .bar:nth-child(6){animation-delay:.0s;height:28px}
+.voice-wave .bar:nth-child(7){animation-delay:.2s;height:20px}
+.voice-wave .bar:nth-child(8){animation-delay:.1s;height:36px}
+.voice-wave .bar:nth-child(9){animation-delay:.3s;height:18px}
+.voice-wave .bar:nth-child(10){animation-delay:.0s;height:10px}
+@keyframes waveBar {
+  0%,100% { transform:scaleY(1); opacity:.7; }
+  50%      { transform:scaleY(1.8); opacity:1; }
+}
+
+.voice-status {
+  font-family: var(--serif); font-size: 1.45rem; font-weight: 300;
+  color: var(--on-dark, #EDE9DF); margin-bottom: .5rem;
+  min-height: 2rem;
+}
+.voice-status em { color: var(--gold); font-style: italic; }
+
+.voice-transcript {
+  font-size: .8rem; font-weight: 300;
+  color: rgba(216,213,204,0.55);
+  max-width: 420px; line-height: 1.7;
+  min-height: 1.2rem; margin-bottom: 2.2rem;
+  font-style: italic;
+}
+
+.voice-controls { display: flex; gap: .8rem; align-items: center; }
+
+.voice-action-btn {
+  font-family: var(--sans); font-size: .58rem; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase;
+  padding: .42rem 1rem;
+  border: 1px solid rgba(196,154,42,0.35);
+  background: transparent; color: rgba(216,213,204,.65);
+  cursor: none; transition: all .18s;
+}
+.voice-action-btn:hover { border-color: var(--gold); color: var(--gold); }
+.voice-action-btn.end-call {
+  border-color: rgba(229,85,85,0.4); color: rgba(229,85,85,.75);
+}
+.voice-action-btn.end-call:hover { border-color: #e55; color: #e55; }
+
+/* Voice trigger button in topbar */
+.av-voice-btn {
+  font-size: .52rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  padding: .26rem .75rem;
+  border: 1px solid var(--gold-line2); background: var(--gold-tint);
+  color: var(--gold); cursor: none; transition: all .18s;
+  display: flex; align-items: center; gap: .3rem;
+}
+.av-voice-btn:hover { background: rgba(150,113,10,.14); }
+.av-voice-btn.active { background: var(--gold); color: var(--forest) !important; }
+
+
+/* Mic bar button */
+.mic-bar-btn {
+  width: 40px; height: 40px; flex-shrink: 0;
+  background: transparent; border: none;
+  cursor: none; display: flex; align-items: center; justify-content: center;
+  align-self: flex-end; margin-bottom: 5px;
+  color: var(--dust); transition: color .2s, transform .15s;
+}
+.mic-bar-btn:hover { color: var(--gold); }
+.mic-bar-btn.active { color: var(--gold); animation: micPulse 1s ease-in-out infinite; }
+@keyframes micPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+</style>
+
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<nav class="main-nav" id="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="assets.html">Assets</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="advisor.html" class="active">AI Advisor</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="av-shell">
+
+  <aside class="av-rail">
+    <div class="av-rail-head">
+      <span class="av-rail-logo">Hierarchy<span>.</span></span>
+      <button class="av-new-btn" onclick="newChat()" title="New conversation">+</button>
+    </div>
+    <div class="av-rail-label">Recent</div>
+    <div class="av-history" id="av-history"></div>
+  </aside>
+
+  <main class="av-main">
+    <div class="av-topbar">
+      <div class="av-agent">
+        <div class="av-dot-wrap"><span>H</span></div>
+        <div>
+          <div class="av-agent-name">Hierarchy Wealth Advisor</div>
+          <div class="av-agent-sub"><span class="av-online"></span>Online</div>
+        </div>
+      </div>
+      <div class="av-topbar-right">
+        <button class="av-loc-btn" onclick="requestLocation()" id="loc-btn">
+          <span class="av-loc-dot" id="loc-dot"></span>
+          <span id="loc-label">Use My Location</span>
+        </button>
+        <button class="av-voice-btn" id="voice-launch-btn" onclick="openVoiceCall()">&#9679; Voice Call</button>
+        <button class="av-tbtn" onclick="exportChat()">Export</button>
+      </div>
+    </div>
+
+    <div class="av-scroll" id="av-scroll">
+      <div class="av-welcome" id="av-welcome">
+        <div class="av-welcome-eyebrow">Hierarchy Intelligence</div>
+        <h1 class="av-welcome-h">Your private<br><em>wealth advisor.</em></h1>
+        <p class="av-welcome-p">Ask anything about investing, stocks, mutual funds, real estate anywhere in the world, tax saving, NRI rules, retirement — I give specific answers, not generic advice.</p>
+        
+        <div class="av-starters">
+          <div class="av-sc" onclick="sq('Build me a complete portfolio — I have 50 lakh, moderate risk, 10 year horizon')">
+            <div class="av-sc-label">Portfolio Blueprint</div>
+            <div class="av-sc-text">Build me a complete personalised investment plan.</div>
+          </div>
+          <div class="av-sc" onclick="sq('Best Indian stocks and mutual funds to invest in right now')">
+            <div class="av-sc-label">India Top Picks</div>
+            <div class="av-sc-text">Best Indian stocks and mutual funds right now.</div>
+          </div>
+          <div class="av-sc" onclick="sq('Best US stocks and ETFs to buy now with 10k dollars')">
+            <div class="av-sc-label">US Market Picks</div>
+            <div class="av-sc-text">Best US stocks and ETFs to buy right now.</div>
+          </div>
+          <div class="av-sc" onclick="sq('I want 20 percent returns — exact plan with specific stocks and funds')">
+            <div class="av-sc-label">20% Returns</div>
+            <div class="av-sc-text">I want 20%+ returns. Exact plan with funds and stocks.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="av-thread" id="av-thread"></div>
+
+      <div class="av-typing" id="av-typing-indicator">
+        <div class="av-typing-bub">
+          <div class="av-tdot"></div>
+          <div class="av-tdot"></div>
+          <div class="av-tdot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="av-input-wrap">
+      <div class="av-input-inner">
+        <div class="av-chips">
+          <button class="av-chip" onclick="sq('How do I save tax on 30L income?')">Save Tax on 30L</button>
+          <button class="av-chip" onclick="sq('Should I invest in Real Estate or Mutual Funds in India?')">Property vs Mutual Funds</button>
+          <button class="av-chip" onclick="sq('NRI investment rules for mutual funds')">NRI Investment Rules</button>
+        </div>
+        <div class="av-box">
+          <textarea class="av-ta" id="chat-input" placeholder="Ask a question about asset classes, yields, or blueprints..." rows="1" onkeydown="handleInputKey(event)"></textarea>
+          <button class="mic-bar-btn" id="mic-bar-btn" onclick="toggleMicBar()" title="Speak to type"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M5 10a7 7 0 0014 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="19" x2="12" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="22" x2="16" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          <button class="av-send" id="send-btn" onclick="submitUserMessage()">
+            <div class="av-send-arrow"></div>
+          </button>
+        </div>
+        <div class="av-foot">Automated interface model synced across active yield variables.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="adv-modal-overlay" id="advisor-modal">
+  <div class="adv-modal">
+    <div class="adv-modal-body">
+      <div class="adv-modal-eyebrow">Premium Execution</div>
+      <div class="adv-modal-avatar-row">
+        <div class="adv-modal-avatars">
+          <div class="adv-modal-av">R</div>
+          <div class="adv-modal-av">A</div>
+          <div class="adv-modal-av">+4</div>
+        </div>
+        <div class="adv-modal-av-info">
+          <div class="adv-modal-av-title">SEBI Registered Experts</div>
+          <div class="adv-modal-av-sub">CAs & Portfolio Strategists</div>
+        </div>
+      </div>
+      <h2 class="adv-modal-h">Take your blueprint into <em>active production.</em></h2>
+      <p class="adv-modal-p">Our top advisors can take it further — reviewing your exact situation and giving you a personalised action plan.</p>
+      
+      <div class="adv-modal-perks">
+        <div class="adv-modal-perk">
+          <div class="adv-modal-perk-icon">&#9679;</div>
+          <div class="adv-modal-perk-text">
+            <strong>1-on-1 Session — Free</strong>
+            <span>30-minute call with a CA or SEBI-registered advisor at no cost</span>
+          </div>
+        </div>
+        <div class="adv-modal-perk">
+          <div class="adv-modal-perk-icon">&#9679;</div>
+          <div class="adv-modal-perk-text">
+            <strong>Based on your conversation</strong>
+            <span>We share your chat context so you don't repeat yourself</span>
+          </div>
+        </div>
+        <div class="adv-modal-perk">
+          <div class="adv-modal-perk-icon">&#9679;</div>
+          <div class="adv-modal-perk-text">
+            <strong>Actionable next steps</strong>
+            <span>Leave with a clear written plan — specific funds, amounts, and timeline</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="adv-modal-cta" onclick="bookAdvisor()">Book My Free Session &rarr;</button>
+      <button class="adv-modal-skip" onclick="closeAdvisorPopup()">Continue chatting for now</button>
+      <div class="adv-modal-badge">&#10003; No payment &nbsp;&nbsp; &#10003; No commitment</div>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/app.js"></script>
+<script>
+
+// Live Gemini API Key Integrated
+const GEMINI_API_KEY = "AQ.Ab8RN6LmINpbqvuOE5fc6FNKLTeA78SpWHCPDrFir9C870EneQ";
+
+let chatSessions = [];
+let activeSessionId = null;
+let userMessageCount = 0;
+
+// Initialize history tracking on load
+window.addEventListener('DOMContentLoaded', () => {
+  newChat();
+});
+
+function handleInputKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    submitUserMessage();
+  }
+}
+
+// Starter chip callback shortcut
+function sq(val) {
+  const input = document.getElementById('chat-input');
+  if (input) {
+    input.value = val;
+    submitUserMessage();
+  }
+}
+
+function submitUserMessage() {
+  const input = document.getElementById('chat-input');
+  if (!input) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Clear value immediately
+  input.value = '';
+
+  // 1. Hide welcome grid, show thread
+  document.getElementById('av-welcome').style.display = 'none';
+  const thread = document.getElementById('av-thread');
+  thread.style.display = 'flex';
+
+  // 2. Append User bubble
+  appendMessageBubble(text, 'user');
+  userMessageCount++;
+
+  // Update Left History summary title if it's the first message
+  updateActiveSessionTitle(text);
+
+  // 3. Trigger typing bubble display
+  const indicator = document.getElementById('av-typing-indicator');
+  indicator.style.display = 'flex';
+  scrollToBottom();
+
+  // 4. Fire API Request directly to the core cluster
+  executeDirectQuery(text);
+}
+
+async function executeDirectQuery(userPrompt) {
+  const indicator = document.getElementById('av-typing-indicator');
+  const targetUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+  const sysInstruction = "You are a senior wealth advisor at Hierarchy, India's premier wealth intelligence platform. Give specific, research-backed investment advice. Name exact mutual funds (Parag Parikh Flexi Cap, UTI Nifty 50, Quant Small Cap), specific stocks (HDFC Bank, Bajaj Finance, Dixon Tech), and specific Indian real estate micro-markets with price per sqft and appreciation %. Use **bold** for key terms. Keep responses focused, actionable, and investor-friendly.";
+
+  try {
+    const response = await fetch(targetUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: sysInstruction + "\n\nUser question: " + userPrompt }] }]
+      })
+    });
+
+    const data = await response.json();
+    indicator.style.display = 'none';
+
+    if (data.candidates && data.candidates[0].content.parts[0].text) {
+      let rawResponse = data.candidates[0].content.parts[0].text;
+      
+      // Clear out raw markdown typography clutter for premium styling balance
+      let cleanResponse = rawResponse
+        .replace(/\*\*/g, '')
+        .replace(/###/g, '')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n/g, '<br>');
+
+      appendMessageBubble(cleanResponse, 'assistant');
+
+      // 5. Trigger human conversion modal after 3 queries are analyzed
+      if (userMessageCount >= 3) {
+        setTimeout(() => {
+          document.getElementById('advisor-modal').classList.add('open');
+        }, 1200);
+      }
+    } else {
+      appendMessageBubble("I could not process that request. Please try rephrasing your question or check your internet connection.", "assistant");
+    }
+  } catch (error) {
+    console.error("API Fetch Gateway Error:", error);
+    indicator.style.display = 'none';
+    appendMessageBubble("Connection interrupted. Please check your internet and try again.", "assistant");
+  }
+}
+
+function appendMessageBubble(text, sender) {
+  const thread = document.getElementById('av-thread');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `av-msg ${sender}`;
+
+  const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const metaLabel = sender === 'user' ? 'You' : '<span class="av-msg-av">H</span> Hierarchy Advisor';
+
+  msgDiv.innerHTML = `
+    <div class="av-msg-meta">${metaLabel} &nbsp;·&nbsp; ${timeStr}</div>
+    <div class="av-bubble">${text}</div>
+  `;
+
+  thread.appendChild(msgDiv);
+  
+  // Store inside active session state tracking array
+  if (activeSessionId) {
+    let activeSession = chatSessions.find(s => s.id === activeSessionId);
+    if (activeSession) activeSession.logs.push({ text, sender, meta: metaLabel, time: timeStr });
+  }
+
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  const scrollArea = document.getElementById('av-scroll');
+  scrollArea.scrollTop = scrollArea.scrollHeight;
+}
+
+/* ── SESSION ENGINE LOGIC (Left History Rail Track) ── */
+function newChat() {
+  userMessageCount = 0;
+  activeSessionId = 'session_' + Date.now();
+  
+  chatSessions.push({
+    id: activeSessionId,
+    title: "New Architectural Consultation",
+    time: "Just Now",
+    logs: []
+  });
+
+  // Toggle layout display metrics back to index layout
+  document.getElementById('av-welcome').style.display = 'flex';
+  document.getElementById('av-thread').style.display = 'none';
+  document.getElementById('av-thread').innerHTML = '';
+
+  renderHistoryItems();
+}
+
+function renderHistoryItems() {
+  const container = document.getElementById('av-history');
+  container.innerHTML = '';
+
+  chatSessions.forEach(session => {
+    const activeClass = session.id === activeSessionId ? 'active' : '';
+    const div = document.createElement('div');
+    div.className = `av-hist-item ${activeClass}`;
+    div.onclick = () => loadChatSession(session.id);
+    div.innerHTML = `
+      <div class="av-hist-title">${session.title}</div>
+      <div class="av-hist-time">${session.time}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateActiveSessionTitle(firstPrompt) {
+  let activeSession = chatSessions.find(s => s.id === activeSessionId);
+  if (activeSession && activeSession.logs.length <= 1) {
+    activeSession.title = firstPrompt.length > 28 ? firstPrompt.substring(0, 26) + '...' : firstPrompt;
+    renderHistoryItems();
+  }
+}
+
+function loadChatSession(id) {
+  activeSessionId = id;
+  const session = chatSessions.find(s => s.id === id);
+  if (!session) return;
+
+  renderHistoryItems();
+  const thread = document.getElementById('av-thread');
+
+  if (session.logs.length === 0) {
+    document.getElementById('av-welcome').style.display = 'flex';
+    thread.style.display = 'none';
+    thread.innerHTML = '';
+  } else {
+    document.getElementById('av-welcome').style.display = 'none';
+    thread.style.display = 'flex';
+    thread.innerHTML = '';
+    
+    session.logs.forEach(log => {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `av-msg ${log.sender}`;
+      msgDiv.innerHTML = `
+        <div class="av-msg-meta">${log.meta} &nbsp;·&nbsp; ${log.time}</div>
+        <div class="av-bubble">${log.text}</div>
+      `;
+      thread.appendChild(msgDiv);
+    });
+  }
+  scrollToBottom();
+}
+
+/* ── ACCESSORIES (Location, Export & Call Popups) ── */
+function requestLocation() {
+  const btn = document.getElementById('loc-dot');
+  const label = document.getElementById('loc-label');
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(() => {
+      btn.style.background = 'var(--sage)';
+      label.innerText = "Location Synced";
+    }, () => {
+      label.innerText = "Access Denied";
+    });
+  }
+}
+
+function exportChat() {
+  let activeSession = chatSessions.find(s => s.id === activeSessionId);
+  if (!activeSession || activeSession.logs.length === 0) return alert("Conversation tree holds zero records to download.");
+  
+  let formattedOutput = `HIERARCHY REPORT MATRIX\n=======================\n\n`;
+  activeSession.logs.forEach(l => {
+    formattedOutput += `[${l.time}] ${l.sender.toUpperCase()}: ${l.text.replace(/<br>/g, '\n')}\n\n`;
+  });
+
+  const textBlob = new Blob([formattedOutput], { type: 'text/plain' });
+  const tempLink = document.createElement('a');
+  tempLink.href = URL.createObjectURL(textBlob);
+  tempLink.download = `Hierarchy_Strategy_Session.txt`;
+  tempLink.click();
+}
+
+function closeAdvisorPopup() {
+  document.getElementById('advisor-modal').classList.remove('open');
+}
+
+function bookAdvisor() {
+  alert("Routing details to a certified specialist. Session registration window confirmed.");
+  closeAdvisorPopup();
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+//  HIERARCHY VOICE ENGINE
+//  Web Speech API → Gemini → Text-to-Speech
+//  Also: mic-to-text in the input bar
+// ═══════════════════════════════════════════════════════════════
+
+var voiceActive     = false;
+var voiceListening  = false;
+var voiceSpeaking   = false;
+var voiceMuted      = false;
+var voiceRec        = null;
+var voiceSynth      = window.speechSynthesis;
+var selectedVoice   = null;
+var micBarActive    = false;
+var micBarRec       = null;
+
+function initVoices() {
+  var voices = voiceSynth ? voiceSynth.getVoices() : [];
+  if (!voices.length) return;
+  var preferred = ['Daniel','Aaron','Google UK English Male','James','Thomas','Rishi'];
+  for (var i = 0; i < preferred.length; i++) {
+    var match = voices.find(function(v) { return v.name.includes(preferred[i]) && v.lang.startsWith('en'); });
+    if (match) { selectedVoice = match; return; }
+  }
+  var en = voices.filter(function(v) { return v.lang.startsWith('en'); });
+  var male = en.find(function(v) { return v.name.toLowerCase().includes('male'); });
+  selectedVoice = male || en.find(function(v) { return v.lang === 'en-GB'; }) || en.find(function(v) { return v.lang === 'en-US'; }) || en[0] || null;
+}
+if (window.speechSynthesis) {
+  if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = initVoices;
+  setTimeout(initVoices, 600);
+}
+
+// ── VOICE CALL: OPEN / CLOSE ──────────────────────────────────
+function openVoiceCall() {
+  var hasSR = ('SpeechRecognition' in window) || ('webkitSpeechRecognition' in window);
+  if (!hasSR) { alert('Voice is not supported in this browser. Please use Chrome or Edge.'); return; }
+  voiceActive = true;
+  var overlay = document.getElementById('voice-overlay');
+  if (overlay) overlay.classList.add('open');
+  var btn = document.getElementById('voice-launch-btn');
+  if (btn) btn.classList.add('active');
+  setVoiceStatus('idle');
+  setTimeout(function() {
+    voiceSpeak('Hello! I am your Hierarchy Wealth Advisor. Tap the microphone and ask me anything about investing, real estate, mutual funds, or tax planning.');
+  }, 300);
+}
+
+function closeVoiceCall() {
+  voiceActive = false;
+  stopVoiceListening();
+  if (voiceSynth) voiceSynth.cancel();
+  var overlay = document.getElementById('voice-overlay');
+  if (overlay) overlay.classList.remove('open');
+  var btn = document.getElementById('voice-launch-btn');
+  if (btn) btn.classList.remove('active');
+}
+
+// ── STATUS ────────────────────────────────────────────────────
+function setVoiceStatus(state, sub) {
+  var statusEl   = document.getElementById('voice-status');
+  var subEl      = document.getElementById('voice-transcript');
+  var waveEl     = document.getElementById('voice-wave');
+  var micBtn     = document.getElementById('voice-mic-btn');
+  var micIco     = document.getElementById('mic-icon');
+  var stopIco    = document.getElementById('stop-icon');
+  if (!statusEl) return;
+
+  if (waveEl) { waveEl.classList.remove('active','speaking'); }
+  if (micBtn) { micBtn.classList.remove('listening','speaking'); }
+  if (micIco)  micIco.style.display  = 'block';
+  if (stopIco) stopIco.style.display = 'none';
+
+  var statusMap = {
+    idle:     { html: '<em>Tap the mic to speak</em>',  sub: sub || 'Ask anything — stocks, SIP, real estate, tax...' },
+    listening:{ html: 'Listening<em>…</em>',            sub: sub || 'Speak now' },
+    thinking: { html: 'Thinking<em>…</em>',             sub: sub || '' },
+    speaking: { html: '<em>Hierarchy</em> is speaking', sub: sub || '' },
+  };
+  var s = statusMap[state] || statusMap.idle;
+  statusEl.innerHTML = s.html;
+  if (subEl) subEl.textContent = s.sub;
+
+  if (state === 'listening') {
+    if (waveEl) waveEl.classList.add('active');
+    if (micBtn) micBtn.classList.add('listening');
+    if (micIco)  micIco.style.display  = 'none';
+    if (stopIco) stopIco.style.display = 'block';
+  } else if (state === 'thinking') {
+    if (waveEl) waveEl.classList.add('active');
+  } else if (state === 'speaking') {
+    if (waveEl) waveEl.classList.add('active','speaking');
+    if (micBtn) micBtn.classList.add('speaking');
+  }
+}
+
+// ── SPEECH RECOGNITION (Voice Call) ──────────────────────────
+function toggleListening() {
+  if (!voiceActive) return;
+  if (voiceSpeaking) { voiceSynth.cancel(); voiceSpeaking = false; }
+  if (voiceListening) { stopVoiceListening(); }
+  else { startVoiceListening(); }
+}
+
+function startVoiceListening() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  voiceRec = new SR();
+  voiceRec.lang = 'en-IN';
+  voiceRec.interimResults = true;
+  voiceRec.continuous = false;
+  voiceListening = true;
+  setVoiceStatus('listening');
+
+  var final = '';
+  voiceRec.onresult = function(e) {
+    final = '';
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    var show = final || interim;
+    var subEl = document.getElementById('voice-transcript');
+    if (subEl && show) subEl.textContent = '\u201c' + show + '\u201d';
+  };
+  voiceRec.onerror = function(e) {
+    voiceListening = false;
+    var msgs = { 'no-speech':'No speech heard. Tap mic to try again.', 'not-allowed':'Mic access denied. Allow mic in browser settings.' };
+    setVoiceStatus('idle', msgs[e.error] || 'Error: ' + e.error);
+  };
+  voiceRec.onend = function() {
+    voiceListening = false;
+    if (final && final.trim().length > 1) processVoiceQuery(final.trim());
+    else setVoiceStatus('idle', 'Tap the mic to speak.');
+  };
+  voiceRec.start();
+}
+
+function stopVoiceListening() {
+  voiceListening = false;
+  if (voiceRec) { try { voiceRec.stop(); } catch(e){} voiceRec = null; }
+}
+
+// ── GEMINI CALL (shared by voice call + mic bar) ──────────────
+var GEMINI_KEY = (typeof GEMINI_API_KEY !== 'undefined') ? GEMINI_API_KEY : '';
+
+async function callGeminiForVoice(prompt, isVoiceMode) {
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + GEMINI_KEY;
+  var sysPrompt = isVoiceMode
+    ? 'You are a senior wealth advisor at Hierarchy, India\'s wealth platform. Reply in 2-4 short conversational sentences — no bullet points, no markdown, no asterisks. Speak naturally as if on a phone call. Be specific: name exact funds, stocks, or areas. Use simple English for Indian investors.'
+    : 'You are a senior wealth advisor at Hierarchy, India\'s wealth platform. Give specific, research-backed advice. Use **bold** for key terms, bullet points for lists. Name exact stocks, funds, and areas. Keep responses focused and actionable.';
+
+  var res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: sysPrompt + '\n\nUser: ' + prompt }] }]
+    })
+  });
+  var data = await res.json();
+  if (data.candidates && data.candidates[0].content.parts[0].text) {
+    return data.candidates[0].content.parts[0].text;
+  }
+  throw new Error('No response from Gemini');
+}
+
+async function processVoiceQuery(text) {
+  setVoiceStatus('thinking', '\u201c' + text + '\u201d');
+  // Add to chat
+  document.getElementById('av-welcome').style.display = 'none';
+  var thread = document.getElementById('av-thread');
+  if (thread) thread.style.display = 'flex';
+  appendMessageBubble(text, 'user');
+  updateActiveSessionTitle(text);
+
+  try {
+    var rawReply = await callGeminiForVoice(text, true);
+    // Spoken version — no markdown
+    var spokenReply = rawReply.replace(/\*\*/g,'').replace(/\*/g,'').replace(/#{1,4} /g,'').replace(/\n\n/g,'. ').replace(/\n/g,' ').replace(/\. \./g,'.').trim();
+    // Chat version — formatted
+    var chatReply = rawReply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    appendMessageBubble(chatReply, 'assistant');
+    voiceSpeak(spokenReply);
+  } catch(err) {
+    var msg = 'I had trouble connecting. Please check your internet and try again.';
+    voiceSpeak(msg);
+    setVoiceStatus('idle', msg);
+  }
+}
+
+// ── TEXT TO SPEECH ─────────────────────────────────────────────
+function voiceSpeak(text) {
+  if (!voiceSynth || voiceMuted) { setVoiceStatus('idle','Tap mic to continue.'); return; }
+  voiceSynth.cancel();
+  voiceSpeaking = true;
+  setVoiceStatus('speaking');
+  var u = new SpeechSynthesisUtterance(text);
+  u.voice  = selectedVoice;
+  u.rate   = 0.88;
+  u.pitch  = 0.85;
+  u.volume = 1.0;
+  u.onend = function() {
+    voiceSpeaking = false;
+    if (voiceActive) {
+      setVoiceStatus('idle','Tap the mic to ask another question.');
+      setTimeout(function() {
+        if (voiceActive && !voiceSpeaking && !voiceListening) startVoiceListening();
+      }, 700);
+    }
+  };
+  u.onerror = function() { voiceSpeaking = false; setVoiceStatus('idle','Tap mic to speak.'); };
+  voiceSynth.speak(u);
+}
+
+function toggleMute() {
+  voiceMuted = !voiceMuted;
+  var btn = document.getElementById('mute-btn');
+  if (btn) { btn.textContent = voiceMuted ? 'Unmute' : 'Mute'; btn.style.color = voiceMuted ? 'var(--gold)' : ''; btn.style.borderColor = voiceMuted ? 'var(--gold)' : ''; }
+  if (voiceMuted && voiceSynth) voiceSynth.cancel();
+}
+
+// ── MIC IN INPUT BAR (speech-to-text → fills textarea) ────────
+function toggleMicBar() {
+  var hasSR = ('SpeechRecognition' in window) || ('webkitSpeechRecognition' in window);
+  if (!hasSR) { alert('Voice input not supported. Use Chrome or Edge.'); return; }
+  if (micBarActive) { stopMicBar(); return; }
+  startMicBar();
+}
+
+function startMicBar() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  micBarRec = new SR();
+  micBarRec.lang = 'en-IN';
+  micBarRec.interimResults = true;
+  micBarRec.continuous = false;
+  micBarActive = true;
+
+  var micBtn = document.getElementById('mic-bar-btn');
+  if (micBtn) { micBtn.classList.add('active'); micBtn.title = 'Stop recording'; }
+
+  var input = document.getElementById('chat-input');
+  if (input) { input.placeholder = 'Listening\u2026 speak now'; }
+
+  var final = '';
+  micBarRec.onresult = function(e) {
+    final = '';
+    var interim = '';
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    if (input) input.value = final || interim;
+  };
+  micBarRec.onerror = function(e) { stopMicBar(); };
+  micBarRec.onend = function() {
+    stopMicBar();
+    if (final && final.trim()) {
+      // Auto-submit after speaking
+      setTimeout(function() { submitUserMessage(); }, 200);
+    }
+  };
+  micBarRec.start();
+}
+
+function stopMicBar() {
+  micBarActive = false;
+  if (micBarRec) { try { micBarRec.stop(); } catch(e){} micBarRec = null; }
+  var micBtn = document.getElementById('mic-bar-btn');
+  if (micBtn) { micBtn.classList.remove('active'); micBtn.title = 'Speak to type'; }
+  var input = document.getElementById('chat-input');
+  if (input) input.placeholder = 'Ask a question about asset classes, yields, or blueprints...';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { if (voiceActive) closeVoiceCall(); if (micBarActive) stopMicBar(); }
+});
+
+</script>
+
+<!-- VOICE CALL OVERLAY -->
+<div class="voice-overlay" id="voice-overlay">
+  <div class="voice-panel">
+    <div class="voice-rings">
+      <div class="ring"></div><div class="ring"></div>
+      <div class="ring"></div><div class="ring"></div>
+      <button class="voice-mic-btn" id="voice-mic-btn" onclick="toggleListening()">
+        <svg id="mic-icon" width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <rect x="9" y="2" width="6" height="12" rx="3" stroke="#EDE9DF" stroke-width="1.5"/>
+          <path d="M5 10a7 7 0 0014 0" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="12" y1="19" x2="12" y2="22" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="22" x2="16" y2="22" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg id="stop-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" style="display:none">
+          <rect x="6" y="6" width="12" height="12" rx="2" fill="#0E0F0B" stroke="#0E0F0B"/>
+        </svg>
+      </button>
+    </div>
+    <div class="voice-wave" id="voice-wave">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <div class="voice-status" id="voice-status"><em>Tap the mic to speak</em></div>
+    <div class="voice-transcript" id="voice-transcript">Ask anything — stocks, real estate, SIP, tax saving...</div>
+    <div class="voice-controls">
+      <button class="voice-action-btn" id="mute-btn" onclick="toggleMute()">Mute</button>
+      <button class="voice-action-btn end-call" onclick="closeVoiceCall()">End Call</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

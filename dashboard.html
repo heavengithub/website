@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard — Hierarchy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#F7F4EE;--cream:#EDEADE;--white:#FDFCFA;--linen:#E2DDD4;--forest:#161A0F;--slate:#414637;--fog:#787969;--dust:#A5A696;--bark:#0F1109;--on-dark:#E8E4D8;--gold:#8A6608;--gmd:#B8900C;--glt:#D4A82A;--gtint:rgba(138,102,8,.07);--gline:rgba(138,102,8,.18);--gline2:rgba(138,102,8,.35);--rule:rgba(22,26,15,.07);--rulemd:rgba(22,26,15,.13);--sage:#2F6040;--rouge:#7A2626;--sans:'Jost',system-ui,sans-serif;--serif:'Cormorant',Georgia,serif;}
+*{box-sizing:border-box;margin:0;padding:0;}body{font-family:var(--sans);background:var(--bg);color:var(--forest);min-height:100vh;}
+.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bark);padding:1rem;}
+.login-card{background:var(--bg);width:100%;max-width:380px;padding:2.2rem 1.8rem;}
+.lc-logo{font-family:var(--serif);font-size:1.5rem;font-weight:300;color:var(--forest);}.lc-logo em{color:var(--gmd);font-style:normal;}
+.lc-badge{font-size:.48rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:.15rem 0 1.5rem;}
+.lf{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.8rem;}
+.lf-lb{font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+.lf-in{background:var(--white);border:1.5px solid var(--rulemd);color:var(--forest);font-family:var(--sans);font-size:.88rem;padding:.68rem .85rem;outline:none;width:100%;transition:border-color .18s;}
+.lf-in:focus{border-color:var(--gmd);}
+.l-btn{width:100%;padding:.78rem;background:var(--forest);color:var(--on-dark);border:none;font-family:var(--sans);font-size:.6rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s;margin-top:.3rem;}
+.l-btn:hover{background:var(--gold);}
+.l-err{font-size:.62rem;color:#aa2222;min-height:1rem;}
+.main{display:none;min-height:100vh;}.main.on{display:flex;}
+.side{width:195px;flex-shrink:0;background:var(--white);border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;}
+@media(max-width:600px){.side{display:none;}}
+.s-top{padding:.85rem .95rem .75rem;border-bottom:1px solid var(--rule);}
+.s-logo{font-family:var(--serif);font-size:.85rem;color:var(--forest);}.s-logo em{color:var(--gmd);font-style:normal;}
+.s-tag{font-size:.46rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-top:.12rem;}
+.s-nav{padding:.4rem .3rem;flex:1;}
+.sn{display:flex;align-items:center;gap:.45rem;padding:.42rem .55rem;cursor:pointer;border-left:2px solid transparent;font-size:.62rem;color:var(--fog);transition:all .12s;}
+.sn:hover{background:var(--cream);color:var(--forest);}
+.sn.act{border-left-color:var(--gold);background:var(--gtint);color:var(--gold);}
+.sn svg{width:12px;height:12px;stroke:currentColor;fill:none;flex-shrink:0;}
+.s-ft{padding:.6rem .95rem;border-top:1px solid var(--rule);}
+.s-admin{font-size:.6rem;font-weight:500;color:var(--forest);}
+.s-out{font-size:.5rem;color:var(--dust);cursor:pointer;text-decoration:underline;margin-top:.12rem;}
+.content{flex:1;padding:1.6rem 1.8rem;overflow-x:hidden;}
+@media(max-width:600px){.content{padding:1.2rem 1rem;}}
+.pg-title{font-family:var(--serif);font-size:1.4rem;font-weight:300;color:var(--forest);margin-bottom:.2rem;}
+.pg-sub{font-size:.62rem;color:var(--fog);margin-bottom:1.2rem;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.6rem;margin-bottom:1.4rem;}
+.stat{background:var(--white);border:1px solid var(--rule);padding:.85rem .95rem;}
+.stat-v{font-family:var(--serif);font-size:1.5rem;font-weight:300;color:var(--forest);}
+.stat-v em{color:var(--gmd);font-style:normal;font-size:70%;}
+.stat-l{font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dust);margin-top:.15rem;}
+.stat-d{font-size:.54rem;margin-top:.22rem;}
+.stat-d.up{color:var(--sage);}.stat-d.dn{color:var(--rouge);}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-bottom:1.4rem;}
+.chart{background:var(--white);border:1px solid var(--rule);padding:.85rem .95rem;}
+.chart-t{font-size:.48rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dust);margin-bottom:.65rem;}
+.bar-r{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;}
+.bar-l{font-size:.56rem;color:var(--fog);width:65px;flex-shrink:0;}
+.bar-t{flex:1;height:5px;background:var(--linen);}.bar-f{height:100%;transition:width .4s;}
+.bar-v{font-size:.56rem;font-weight:500;color:var(--slate);min-width:22px;text-align:right;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem;flex-wrap:wrap;gap:.4rem;}
+.sec-t{font-size:.48rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.3rem;}
+.sec-t::before{content:'';width:.45rem;height:1px;background:var(--gold);display:block;}
+.search-row{display:flex;gap:.35rem;flex-wrap:wrap;}
+.s-input{background:var(--white);border:1px solid var(--rulemd);color:var(--forest);font-family:var(--sans);font-size:.65rem;padding:.32rem .6rem;outline:none;width:140px;transition:border-color .15s;}
+.s-input:focus{border-color:var(--gmd);}
+.s-select{background:var(--white);border:1px solid var(--rulemd);color:var(--fog);font-family:var(--sans);font-size:.58rem;padding:.32rem .4rem;outline:none;cursor:pointer;}
+.exp-btn{padding:.32rem .7rem;border:1px solid var(--rulemd);background:transparent;font-family:var(--sans);font-size:.52rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);cursor:pointer;transition:all .12s;}
+.exp-btn:hover{color:var(--forest);border-color:var(--gold);}
+.tbl-w{background:var(--white);border:1px solid var(--rule);overflow-x:auto;margin-bottom:1.2rem;}
+table{width:100%;border-collapse:collapse;}
+th{padding:.5rem .7rem;background:var(--cream);font-size:.48rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dust);text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap;}
+td{padding:.55rem .7rem;font-size:.66rem;color:var(--slate);border-bottom:1px solid var(--rule);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(247,244,238,.5);}
+.badge{display:inline-block;font-size:.46rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .4rem;border:1px solid;}
+.badge.google{border-color:rgba(66,133,244,.28);color:#4285F4;background:rgba(66,133,244,.05);}
+.badge.email{border-color:rgba(138,102,8,.28);color:var(--gold);background:var(--gtint);}
+.badge.apple{border-color:rgba(0,0,0,.18);color:var(--slate);background:rgba(0,0,0,.03);}
+.badge.verified{border-color:rgba(47,96,64,.28);color:var(--sage);background:rgba(47,96,64,.05);}
+.badge.pending{border-color:rgba(184,144,12,.28);color:var(--gmd);background:rgba(184,144,12,.05);}
+.badge.suspended{border-color:rgba(122,38,38,.28);color:var(--rouge);background:rgba(122,38,38,.05);}
+.badge.web{border-color:rgba(66,133,244,.28);color:#4285F4;background:rgba(66,133,244,.05);}
+.badge.app{border-color:rgba(47,96,64,.28);color:var(--sage);background:rgba(47,96,64,.05);}
+.act-link{font-size:.56rem;color:var(--gold);cursor:pointer;text-decoration:underline;margin-right:.4rem;}
+.act-link.danger{color:var(--rouge);}
+.empty td{text-align:center;color:var(--dust);font-style:italic;padding:1.5rem;}
+.tab{display:none;}.tab.on{display:block;}
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--forest);color:var(--on-dark);padding:.55rem .9rem;font-size:.62rem;font-family:var(--sans);z-index:9999;display:none;}
+.toast.on{display:block;}
+.detail-bg{display:none;position:fixed;inset:0;z-index:1000;background:rgba(15,17,9,.38);align-items:center;justify-content:center;padding:1rem;}
+.detail-bg.on{display:flex;}
+.detail-card{background:var(--white);width:100%;max-width:420px;max-height:85vh;overflow-y:auto;padding:1.4rem;}
+.det-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid var(--rule);}
+.det-title{font-family:var(--serif);font-size:1.05rem;font-weight:300;}
+.det-close{background:none;border:none;font-size:.95rem;color:var(--fog);cursor:pointer;}
+.det-row{display:flex;gap:.8rem;padding:.4rem 0;border-bottom:1px solid var(--rule);}
+.det-key{font-size:.5rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dust);width:80px;flex-shrink:0;padding-top:.12rem;}
+.det-val{font-size:.68rem;color:var(--slate);flex:1;word-break:break-all;}
+.det-actions{display:flex;gap:.4rem;margin-top:1rem;flex-wrap:wrap;}
+.det-btn{padding:.42rem .8rem;border:1px solid var(--rulemd);background:transparent;font-family:var(--sans);font-size:.54rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);cursor:pointer;transition:all .12s;}
+.det-btn:hover{color:var(--forest);border-color:var(--gold);}
+.det-btn.primary{background:var(--forest);color:var(--on-dark);border-color:var(--forest);}
+.det-btn.primary:hover{background:var(--gold);}
+.det-btn.danger{border-color:rgba(122,38,38,.28);color:var(--rouge);}
+.det-btn.danger:hover{background:rgba(122,38,38,.05);}
+</style>
+</head>
+<body>
+
+<div class="login-bg" id="login-bg">
+  <div class="login-card">
+    <div class="lc-logo">Hierarchy<em>.</em></div>
+    <div class="lc-badge">Admin Dashboard</div>
+    <div class="lf">
+      <div><div class="lf-lb">Username</div><input class="lf-in" id="adm-u" placeholder="admin" onkeydown="if(event.key==='Enter')doAdminLogin()"/></div>
+      <div><div class="lf-lb">Password</div><input type="password" class="lf-in" id="adm-p" placeholder="Password" onkeydown="if(event.key==='Enter')doAdminLogin()"/></div>
+    </div>
+    <div class="l-err" id="l-err"></div>
+    <button type="button" class="l-btn" onclick="doAdminLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <aside class="side">
+    <div class="s-top"><div class="s-logo">Hierarchy<em>.</em></div><div class="s-tag">Admin</div></div>
+    <div class="s-nav">
+      <div class="sn act" onclick="tab('overview')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Overview</div>
+      <div class="sn" onclick="tab('users')"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>All Users</div>
+      <div class="sn" onclick="tab('pending')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Pending</div>
+      <div class="sn" onclick="tab('activity')"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activity</div>
+    </div>
+    <div class="s-ft"><div class="s-admin">Admin</div><div class="s-out" onclick="doAdminLogout()">Sign out</div></div>
+  </aside>
+  <div class="content">
+
+    <div class="tab on" id="t-overview">
+      <div class="pg-title">Dashboard</div>
+      <div class="pg-sub" id="time-label"></div>
+      <div class="stats" id="stats-grid"></div>
+      <div class="charts" id="charts-grid"></div>
+      <div class="sec-hd"><div class="sec-t">Recent Signups</div><button type="button" class="exp-btn" onclick="exportCSV()">Export CSV</button></div>
+      <div class="tbl-w"><table><thead><tr><th>Name</th><th>Email</th><th>Method</th><th>Platform</th><th>Status</th><th>Joined</th></tr></thead><tbody id="recent-tb"></tbody></table></div>
+    </div>
+
+    <div class="tab" id="t-users">
+      <div class="pg-title">All Users</div>
+      <div class="pg-sub">Unified user registry across web and app</div>
+      <div class="sec-hd">
+        <div class="sec-t">Users</div>
+        <div class="search-row">
+          <input class="s-input" id="q" placeholder="Search..." oninput="renderUsers()"/>
+          <select class="s-select" id="f-method" onchange="renderUsers()"><option value="all">All methods</option><option value="google">Google</option><option value="email">Email</option><option value="apple">Apple</option></select>
+          <select class="s-select" id="f-status" onchange="renderUsers()"><option value="all">All statuses</option><option value="verified">Verified</option><option value="pending">Pending</option><option value="suspended">Suspended</option></select>
+          <select class="s-select" id="f-platform" onchange="renderUsers()"><option value="all">All platforms</option><option value="web">Web</option><option value="app">App</option></select>
+        </div>
+      </div>
+      <div class="tbl-w"><table><thead><tr><th>Name</th><th>Email</th><th>Method</th><th>Platform</th><th>Status</th><th>Sessions</th><th>Joined</th><th>Last Seen</th><th>Actions</th></tr></thead><tbody id="users-tb"></tbody></table></div>
+    </div>
+
+    <div class="tab" id="t-pending">
+      <div class="pg-title">Pending Verification</div>
+      <div class="pg-sub">Users awaiting email verification</div>
+      <div class="tbl-w"><table><thead><tr><th>Name</th><th>Email</th><th>Platform</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="pending-tb"></tbody></table></div>
+    </div>
+
+    <div class="tab" id="t-activity">
+      <div class="pg-title">Recent Activity</div>
+      <div class="pg-sub">Users active in the last 24 hours</div>
+      <div class="tbl-w"><table><thead><tr><th>Name</th><th>Email</th><th>Method</th><th>Platform</th><th>Sessions</th><th>Last Seen</th><th>Actions</th></tr></thead><tbody id="activity-tb"></tbody></table></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="detail-bg" id="detail-bg" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-card">
+    <div class="det-hd"><div class="det-title" id="det-title">User</div><button class="det-close" onclick="closeDetail()">&#10005;</button></div>
+    <div id="det-body"></div>
+    <div class="det-actions" id="det-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = 'http://localhost:3001';
+var ADMIN_KEY = 'hierarchy-admin-2025';
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'Hierarchy@2025';
+
+function doAdminLogin() {
+  var u=document.getElementById('adm-u').value.trim(), p=document.getElementById('adm-p').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS) { document.getElementById('login-bg').style.display='none'; document.getElementById('main').classList.add('on'); init(); }
+  else { document.getElementById('l-err').textContent='Invalid credentials.'; setTimeout(function(){document.getElementById('l-err').textContent='';},2500); }
+}
+function doAdminLogout() { document.getElementById('main').classList.remove('on'); document.getElementById('login-bg').style.display='flex'; document.getElementById('adm-p').value=''; }
+
+async function api(path, opts) {
+  var r = await fetch(API+path, Object.assign({ headers:{'x-admin-key':ADMIN_KEY,'Content-Type':'application/json'} }, opts||{}));
+  return r.json();
+}
+async function getUsers() { return await api('/admin/users'); }
+async function getStats() { return await api('/admin/stats'); }
+
+function fmt(ts) { if(!ts) return ''; return new Date(ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function toast(m) { var t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(function(){t.classList.remove('on');},2800); }
+
+function tab(name) {
+  ['overview','users','pending','activity'].forEach(function(t){ document.getElementById('t-'+t).classList.toggle('on',t===name); });
+  document.querySelectorAll('.sn').forEach(function(el,i){ el.classList.toggle('act',['overview','users','pending','activity'][i]===name); });
+  refresh();
+}
+
+async function init() { document.getElementById('time-label').textContent = 'Updated: '+new Date().toLocaleString('en-IN'); refresh(); }
+
+async function refresh() { renderStats(); renderCharts(); renderRecent(); renderUsers(); renderPending(); renderActivity(); }
+
+async function renderStats() {
+  try {
+    var s = await getStats();
+    document.getElementById('stats-grid').innerHTML = [
+      {v:s.total,l:'Total Users',d:'+'+s.today+' today',up:true},
+      {v:s.verified,l:'Verified',d:Math.round(s.verified/(s.total||1)*100)+'%',up:true},
+      {v:s.pending,l:'Pending',d:'Awaiting email',up:false},
+      {v:s.active24h,l:'Active (24h)',d:s.totalSessions+' total sessions',up:true},
+      {v:s.fromWeb,l:'From Web',d:Math.round(s.fromWeb/(s.total||1)*100)+'%',up:true},
+      {v:s.fromApp,l:'From App',d:Math.round(s.fromApp/(s.total||1)*100)+'%',up:true},
+    ].map(function(x){ return '<div class="stat"><div class="stat-v">'+x.v+'</div><div class="stat-l">'+x.l+'</div><div class="stat-d '+(x.up?'up':'dn')+'">'+x.d+'</div></div>'; }).join('');
+  } catch(e) { document.getElementById('stats-grid').innerHTML = '<div class="stat"><div class="stat-v">!</div><div class="stat-l">Server offline</div></div>'; }
+}
+
+async function renderCharts() {
+  try {
+    var s = await getStats(), t = s.total||1;
+    document.getElementById('charts-grid').innerHTML =
+      '<div class="chart"><div class="chart-t">By Method</div>'+[{l:'Google',v:s.google,c:'#4285F4'},{l:'Email',v:s.email,c:'#B8900C'},{l:'Apple',v:s.apple,c:'#414637'}].map(function(d){return '<div class="bar-r"><div class="bar-l">'+d.l+'</div><div class="bar-t"><div class="bar-f" style="width:'+Math.round(d.v/t*100)+'%;background:'+d.c+'"></div></div><div class="bar-v">'+d.v+'</div></div>';}).join('')+'</div>'
+      +'<div class="chart"><div class="chart-t">By Platform</div>'+[{l:'Web',v:s.fromWeb,c:'#4285F4'},{l:'App',v:s.fromApp,c:'#2F6040'}].map(function(d){return '<div class="bar-r"><div class="bar-l">'+d.l+'</div><div class="bar-t"><div class="bar-f" style="width:'+Math.round(d.v/t*100)+'%;background:'+d.c+'"></div></div><div class="bar-v">'+d.v+'</div></div>';}).join('')+'</div>'
+      +'<div class="chart"><div class="chart-t">By Status</div>'+[{l:'Verified',v:s.verified,c:'#2F6040'},{l:'Pending',v:s.pending,c:'#B8900C'},{l:'Suspended',v:s.suspended,c:'#7A2626'}].map(function(d){return '<div class="bar-r"><div class="bar-l">'+d.l+'</div><div class="bar-t"><div class="bar-f" style="width:'+Math.round(d.v/t*100)+'%;background:'+d.c+'"></div></div><div class="bar-v">'+d.v+'</div></div>';}).join('')+'</div>';
+  } catch(e) {}
+}
+
+async function renderRecent() {
+  try {
+    var users = await getUsers();
+    users.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var tb = document.getElementById('recent-tb');
+    if (!users.length) { tb.innerHTML='<tr class="empty"><td colspan="6">No users yet.</td></tr>'; return; }
+    tb.innerHTML = users.slice(0,10).map(function(u){
+      return '<tr><td><strong>'+u.name+'</strong></td><td>'+u.email+'</td><td><span class="badge '+u.provider+'">'+u.provider+'</span></td><td><span class="badge '+(u.platform||'web')+'">'+(u.platform||'web')+'</span></td><td><span class="badge '+u.status+'">'+u.status+'</span></td><td>'+fmt(u.createdAt)+'</td></tr>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function renderUsers() {
+  try {
+    var users = await getUsers();
+    var q=(document.getElementById('q')||{}).value?.toLowerCase()||'';
+    var fm=(document.getElementById('f-method')||{}).value||'all';
+    var fs=(document.getElementById('f-status')||{}).value||'all';
+    var fp=(document.getElementById('f-platform')||{}).value||'all';
+    users = users.filter(function(u){
+      return (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+        && (fm==='all' || u.provider===fm) && (fs==='all' || u.status===fs) && (fp==='all' || u.platform===fp);
+    }).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    var tb = document.getElementById('users-tb');
+    if (!users.length) { tb.innerHTML='<tr class="empty"><td colspan="9">No users found.</td></tr>'; return; }
+    tb.innerHTML = users.map(function(u){
+      var ls = u.lastSeen ? fmt(u.lastSeen) : '<span style="color:var(--dust)">Never</span>';
+      return '<tr><td><strong>'+u.name+'</strong></td><td>'+u.email+'</td><td><span class="badge '+u.provider+'">'+u.provider+'</span></td><td><span class="badge '+(u.platform||'web')+'">'+(u.platform||'web')+'</span></td><td><span class="badge '+u.status+'">'+u.status+'</span></td><td>'+(u.sessions||0)+'</td><td>'+fmt(u.createdAt)+'</td><td>'+ls+'</td><td><span class="act-link" onclick="openDetail(\''+u.id+'\')">View</span><span class="act-link danger" onclick="deleteUser(\''+u.id+'\')">Delete</span></td></tr>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function renderPending() {
+  try {
+    var users = (await getUsers()).filter(function(u){return u.status==='pending';});
+    var tb = document.getElementById('pending-tb');
+    if (!users.length) { tb.innerHTML='<tr class="empty"><td colspan="5">No pending users.</td></tr>'; return; }
+    tb.innerHTML = users.map(function(u){
+      return '<tr><td><strong>'+u.name+'</strong></td><td>'+u.email+'</td><td><span class="badge '+(u.platform||'web')+'">'+(u.platform||'web')+'</span></td><td>'+fmt(u.createdAt)+'</td><td><span class="act-link" onclick="forceVerify(\''+u.id+'\')">Force Verify</span><span class="act-link danger" onclick="deleteUser(\''+u.id+'\')">Delete</span></td></tr>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function renderActivity() {
+  try {
+    var now = Date.now();
+    var users = (await getUsers()).filter(function(u){return u.lastSeen && (now-u.lastSeen < 86400000);}).sort(function(a,b){return b.lastSeen-a.lastSeen;});
+    var tb = document.getElementById('activity-tb');
+    if (!users.length) { tb.innerHTML='<tr class="empty"><td colspan="7">No activity in the last 24 hours.</td></tr>'; return; }
+    tb.innerHTML = users.map(function(u){
+      return '<tr><td><strong>'+u.name+'</strong></td><td>'+u.email+'</td><td><span class="badge '+u.provider+'">'+u.provider+'</span></td><td><span class="badge '+(u.platform||'web')+'">'+(u.platform||'web')+'</span></td><td>'+(u.sessions||0)+'</td><td>'+fmt(u.lastSeen)+'</td><td><span class="act-link danger" onclick="suspendUser(\''+u.id+'\')">Suspend</span></td></tr>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function openDetail(id) {
+  var users = await getUsers();
+  var u = users.find(function(x){return x.id===id;});
+  if (!u) return;
+  document.getElementById('det-title').textContent = u.name;
+  document.getElementById('det-body').innerHTML = [
+    {k:'ID',v:u.id},{k:'Name',v:u.name},{k:'Email',v:u.email},
+    {k:'Method',v:'<span class="badge '+u.provider+'">'+u.provider+'</span>'},
+    {k:'Platform',v:'<span class="badge '+(u.platform||'web')+'">'+(u.platform||'web')+'</span>'},
+    {k:'Status',v:'<span class="badge '+u.status+'">'+u.status+'</span>'},
+    {k:'Sessions',v:(u.sessions||0)},
+    {k:'Platforms',v:(u.platforms||[u.platform||'web']).map(function(p){return '<span class="badge '+p+'">'+p+'</span>';}).join(' ')},
+    {k:'Joined',v:fmt(u.createdAt)},{k:'Last Seen',v:u.lastSeen?fmt(u.lastSeen):'Never'},
+  ].map(function(r){return '<div class="det-row"><div class="det-key">'+r.k+'</div><div class="det-val">'+r.v+'</div></div>';}).join('');
+  var acts = document.getElementById('det-actions'); acts.innerHTML='';
+  if(u.status==='pending'){var b=document.createElement('button');b.className='det-btn primary';b.textContent='Force Verify';b.onclick=function(){forceVerify(id);closeDetail();};acts.appendChild(b);}
+  if(u.status==='verified'){var b2=document.createElement('button');b2.className='det-btn danger';b2.textContent='Suspend';b2.onclick=function(){suspendUser(id);closeDetail();};acts.appendChild(b2);}
+  if(u.status==='suspended'){var b3=document.createElement('button');b3.className='det-btn primary';b3.textContent='Reinstate';b3.onclick=function(){reinstateUser(id);closeDetail();};acts.appendChild(b3);}
+  var bd=document.createElement('button');bd.className='det-btn danger';bd.textContent='Delete';bd.onclick=function(){deleteUser(id);closeDetail();};acts.appendChild(bd);
+  document.getElementById('detail-bg').classList.add('on');
+}
+function closeDetail(){document.getElementById('detail-bg').classList.remove('on');}
+
+async function forceVerify(id){try{await api('/admin/users/'+id,{method:'PATCH',body:JSON.stringify({status:'verified'})});refresh();toast('User verified.');}catch(e){toast('Error.');}}
+async function suspendUser(id){if(!confirm('Suspend?'))return;try{await api('/admin/users/'+id,{method:'PATCH',body:JSON.stringify({status:'suspended'})});refresh();toast('User suspended.');}catch(e){toast('Error.');}}
+async function reinstateUser(id){try{await api('/admin/users/'+id,{method:'PATCH',body:JSON.stringify({status:'verified'})});refresh();toast('User reinstated.');}catch(e){toast('Error.');}}
+async function deleteUser(id){if(!confirm('Permanently delete?'))return;try{await api('/admin/users/'+id,{method:'DELETE'});refresh();toast('User deleted.');}catch(e){toast('Error.');}}
+
+async function exportCSV(){
+  var users=await getUsers();
+  var rows=[['ID','Name','Email','Provider','Platform','Status','Sessions','Joined','Last Seen']];
+  users.forEach(function(u){rows.push([u.id,u.name,u.email,u.provider,u.platform||'web',u.status,u.sessions||0,fmt(u.createdAt),u.lastSeen?fmt(u.lastSeen):'']);});
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+(c||'')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='hierarchy_users.csv';a.click();
+  toast('CSV exported.');
+}
+
+document.getElementById('adm-u').focus();
+</script>
+</body>
+</html>

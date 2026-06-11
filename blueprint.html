@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Your Blueprint — Hierarchy</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+/*  LOADING  */
+#loading-screen {
+  position: fixed; inset: 0; background: var(--parchment); z-index: 9998;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+  transition: opacity 0.5s;
+}
+.ld-logo { font-family: var(--serif); font-size: 2rem; color: var(--gold-md); }
+.ld-msg  { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dust); min-height: 1.2em; }
+.ld-track { width: 260px; height: 2px; background: rgba(201,168,76,0.15); border-radius: 1px; overflow: hidden; }
+.ld-fill  { height: 100%; background: var(--gold-md); width: 0%; transition: width 0.3s ease; border-radius: 1px; }
+
+/*  PAGE  */
+#bp-page { display: none; }
+
+.bp-header { padding: 7rem 5rem 3rem; border-bottom: 1px solid var(--rule); }
+.bp-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 2rem; margin-bottom: 2.5rem; }
+.bp-greeting { font-family: var(--serif); font-size: clamp(2rem,4vw,3.5rem); font-weight: 300; color: var(--text-primary); line-height: 1.15; }
+.bp-greeting em { font-style: italic; color: var(--gold-md); }
+
+.bp-meta { background: rgba(255,255,255,0.02); border: 1px solid var(--rule); padding: 1.2rem 1.8rem; min-width: 220px; }
+.bp-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(201,168,76,0.05); }
+.bp-meta-row:last-child { border-bottom: none; }
+.bm-key { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dust); }
+.bm-val { font-size: 0.82rem; font-weight: 500; color: var(--slate); text-align: right; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+.kpi-card { background: rgba(255,255,255,0.025); border: 1px solid var(--rule); padding: 1.5rem; position: relative; overflow: hidden; }
+.kpi-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--gold-md); transform: scaleX(0); transform-origin: left; transition: transform 0.5s; }
+.kpi-card:hover::after { transform: scaleX(1); }
+.kpi-lbl { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dust); margin-bottom: 0.5rem; }
+.kpi-val { font-family: var(--serif); font-size: 2.2rem; font-weight: 300; color: var(--text-primary); line-height: 1; }
+.kpi-sub { font-size: 0.7rem; color: var(--fog); margin-top: 0.3rem; font-weight: 300; }
+
+/*  ALLOCATION  */
+.alloc-wrap { display: grid; grid-template-columns: 3fr 2fr; border-bottom: 1px solid var(--rule); }
+.alloc-left  { padding: 4rem 5rem; border-right: 1px solid var(--rule); }
+.alloc-right { padding: 4rem 3rem; background: var(--cream); display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+
+.alloc-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 2rem; }
+.alloc-item {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--rule);
+  padding: 1rem 1.2rem; display: grid;
+  grid-template-columns: 2rem 1fr 90px 80px;
+  align-items: center; gap: 1rem; transition: border-color 0.2s, background 0.2s;
+}
+.alloc-item:hover { border-color: var(--gold-line2); background: rgba(201,168,76,0.02); }
+.ai-icon { font-size: 1.2rem; text-align: center; }
+.ai-name { font-size: 0.88rem; font-weight: 500; color: var(--slate); }
+.ai-type { font-size: 0.68rem; color: var(--fog); font-weight: 300; margin-top: 0.1rem; }
+.ai-pct  { font-family: var(--serif); font-size: 1.6rem; font-weight: 300; color: var(--gold-md); text-align: right; line-height: 1; }
+.ai-amt  { font-size: 0.7rem; color: var(--fog); text-align: right; font-weight: 300; margin-top: 0.1rem; }
+.ai-bar  { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.ai-bar-fill { height: 100%; border-radius: 2px; }
+
+.legend-row  { display: flex; align-items: center; gap: 0.65rem; font-size: 0.76rem; color: var(--fog); width: 100%; }
+.legend-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-pct  { margin-left: auto; font-weight: 500; color: var(--slate); font-size: 0.74rem; }
+.pie-legend  { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+
+/*  METRICS  */
+.metrics-sec { padding: 3.5rem 5rem; background: var(--cream); border-bottom: 1px solid var(--rule); }
+.metrics-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 2rem; }
+.metric-tile { background: var(--cream); padding: 1.8rem; text-align: center; }
+.mt-label { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dust); margin-bottom: 0.6rem; }
+.mt-val   { font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--text-primary); margin-bottom: 0.3rem; }
+.mt-sub   { font-size: 0.7rem; color: var(--fog); font-weight: 300; }
+.mt-bar   { margin-top: 0.8rem; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.mt-bar-fill { height: 100%; border-radius: 2px; transition: width 1s var(--ease-out); }
+
+/*  PROJECTIONS  */
+.proj-sec { padding: 4rem 5rem; border-bottom: 1px solid var(--rule); }
+.proj-tabs { display: flex; border: 1px solid var(--rule); overflow: hidden; margin: 2rem 0 1.5rem; width: fit-content; }
+.proj-tab {
+  padding: 0.6rem 1.4rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--fog); background: transparent; border: none; border-right: 1px solid var(--rule);
+  cursor: pointer; font-family: var(--sans); transition: all 0.2s;
+}
+.proj-tab:last-child { border-right: none; }
+.proj-tab.active { background: var(--gold-md); color: var(--ink); }
+.proj-tab:hover:not(.active) { background: rgba(201,168,76,0.06); color: var(--text-primary); }
+
+.proj-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 2rem; }
+.proj-card { background: rgba(255,255,255,0.02); border: 1px solid var(--rule); padding: 1.5rem; }
+.pc-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.6rem; font-weight: 500; }
+.pc-val   { font-family: var(--serif); font-size: 1.9rem; font-weight: 300; color: var(--text-primary); line-height: 1; margin-bottom: 0.4rem; }
+.pc-gain  { font-size: 0.78rem; font-weight: 400; }
+
+.chart-wrap { background: rgba(255,255,255,0.01); border: 1px solid var(--rule); padding: 1.5rem; }
+.chart-legend { display: flex; gap: 2rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.cl-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; color: var(--fog); }
+.cl-dot  { width: 10px; height: 10px; border-radius: 50%; }
+
+/*  INSTRUMENTS  */
+.inst-sec { padding: 4rem 5rem; background: var(--cream); border-bottom: 1px solid var(--rule); }
+.inst-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 2rem; }
+.inst-tile { background: var(--cream); padding: 1.8rem; }
+.inst-class { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-md); margin-bottom: 0.7rem; }
+.inst-list { display: flex; flex-direction: column; gap: 0.45rem; }
+.inst-item { font-size: 0.78rem; color: var(--fog); font-weight: 300; display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.5; }
+.inst-item::before { content: '→'; color: rgba(201,168,76,0.5); font-size: 0.7rem; flex-shrink: 0; margin-top: 0.1rem; }
+.inst-ret { font-family: var(--serif); font-size: 1.1rem; color: var(--green); margin-top: 0.9rem; }
+
+/*  TIPS  */
+.tips-sec { padding: 4rem 5rem; border-bottom: 1px solid var(--rule); }
+.tips-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; }
+.tip-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.3rem; background: rgba(255,255,255,0.02); border: 1px solid var(--rule); }
+.tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+.tip-text { font-size: 0.83rem; line-height: 1.7; color: var(--fog); font-weight: 300; }
+
+/*  BOTTOM CTA  */
+.bp-cta {
+  padding: 3rem 5rem;
+  background: rgba(201,168,76,0.04);
+  border-top: 1px solid rgba(201,168,76,0.15);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+}
+.bp-cta strong { display: block; font-size: 1rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.3rem; }
+.bp-cta span   { font-size: 0.82rem; color: var(--fog); font-weight: 300; }
+.cta-btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+/*  RESPONSIVE  */
+@media (max-width: 1000px) {
+  .bp-header, .alloc-left, .metrics-sec, .proj-sec, .inst-sec, .tips-sec, .bp-cta { padding: 3rem 2rem; }
+  .kpi-row { grid-template-columns: repeat(2,1fr); }
+  .alloc-wrap { grid-template-columns: 1fr; }
+  .alloc-right { border-top: 1px solid var(--rule); }
+  .metrics-grid { grid-template-columns: repeat(2,1fr); }
+  .proj-cards { grid-template-columns: 1fr; }
+  .inst-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .inst-grid { grid-template-columns: 1fr; }
+  .alloc-item { grid-template-columns: 2rem 1fr 70px; }
+  .ai-bar { display: none; }
+}
+</style>
+
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="ld-logo">Hierarchy.</div>
+  <div class="ld-msg" id="ld-msg">Initialising algorithm…</div>
+  <div class="ld-track"><div class="ld-fill" id="ld-fill"></div></div>
+</div>
+
+<!-- FULL PAGE (hidden until loaded) -->
+<div id="bp-page">
+
+<nav class="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="assets.html">Asset Classes</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="bp-header">
+  <div class="bp-top">
+    <div>
+      <div class="eyebrow">Your Portfolio Blueprint</div>
+      <div class="bp-greeting">Here is your<br><em id="bp-subtitle">wealth architecture.</em></div>
+    </div>
+    <div class="bp-meta" id="bp-meta"></div>
+  </div>
+  <div class="kpi-row" id="kpi-row"></div>
+</div>
+
+<!-- ALLOCATION -->
+<div class="alloc-wrap">
+  <div class="alloc-left">
+    <div class="eyebrow">Allocation Breakdown</div>
+    <h2 class="section-title" style="margin-bottom:0.4rem;">Your <em>optimal</em> split.</h2>
+    <p class="section-body" id="alloc-sub"></p>
+    <div class="alloc-list" id="alloc-list"></div>
+  </div>
+  <div class="alloc-right">
+    <svg id="pie-svg" width="200" height="200" viewBox="0 0 200 200"></svg>
+    <div class="pie-legend" id="pie-legend"></div>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics-sec">
+  <div class="eyebrow">Portfolio Metrics</div>
+  <h2 class="section-title" style="margin-bottom:0;">How your portfolio <em>measures up.</em></h2>
+  <div class="metrics-grid" id="metrics-grid"></div>
+</div>
+
+<!-- PROJECTIONS -->
+<div class="proj-sec">
+  <div class="eyebrow">Growth Projections</div>
+  <h2 class="section-title" style="margin-bottom:0.4rem;">Your money, <em>over time.</em></h2>
+  <p class="section-body">Compound growth across three scenarios — bear, base, and bull market — at your portfolio's expected return.</p>
+  <div class="proj-tabs" id="proj-tabs"></div>
+  <div class="proj-cards" id="proj-cards"></div>
+  <div class="chart-wrap">
+    <div class="chart-legend">
+      <div class="cl-item"><div class="cl-dot" style="background:#D68B8B;"></div>Bear Case</div>
+      <div class="cl-item"><div class="cl-dot" style="background:#C9A84C;"></div>Base Case</div>
+      <div class="cl-item"><div class="cl-dot" style="background:#7AB87A;"></div>Bull Case</div>
+    </div>
+    <svg id="proj-chart" width="100%" height="180" viewBox="0 0 800 180" preserveAspectRatio="none"></svg>
+  </div>
+</div>
+
+<!-- INSTRUMENTS -->
+<div class="inst-sec">
+  <div class="eyebrow">Recommended Instruments</div>
+  <h2 class="section-title" style="margin-bottom:0.4rem;">Specific picks <em>within each class.</em></h2>
+  <p class="section-body">Curated instruments for your risk profile and corpus size.</p>
+  <div class="inst-grid" id="inst-grid"></div>
+</div>
+
+<!-- TIPS -->
+<div class="tips-sec">
+  <div class="eyebrow">Rebalancing & Maintenance</div>
+  <h2 class="section-title" style="margin-bottom:0;">Keep your portfolio <em>on track.</em></h2>
+  <div class="tips-list" id="tips-list"></div>
+</div>
+
+<!-- CTA -->
+<div class="bp-cta">
+  <div>
+    <strong>Want help executing this blueprint?</strong>
+    <span>Our advisor network specialises in real estate, bonds, and structured products.</span>
+  </div>
+  <div class="cta-btns">
+    <a href="about.html" class="btn-primary" style="color:#EDE9DF!important;">Talk to an Advisor</a>
+    <button onclick="window.print()" class="btn-ghost">Download PDF</button>
+    <a href="index.html#start" class="btn-ghost">New Blueprint</a>
+  </div>
+</div>
+
+<footer class="main-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-wordmark">Hierarchy.</span>
+      <p class="footer-strapline">India&#x2019;s first AI-powered wealth architecture platform. 12 asset classes. 60 seconds. Zero PAN required.</p>
+      <p class="footer-sebi">SEBI Disclaimer: Educational information only. Not SEBI-registered investment advice.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Product</span>
+      <ul class="footer-links">
+        <li><a href="how-it-works.html">How It Works</a></li>
+        <li><a href="assets.html">Asset Classes</a></li>
+        <li><a href="index.html#start">Build Blueprint</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Resources</span>
+      <ul class="footer-links">
+        <li><a href="#">SGB Guide</a></li>
+        <li><a href="#">FD Laddering</a></li>
+        <li><a href="#">ELSS Tax Saving</a></li>
+        <li><a href="#">NRI Investing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Company</span>
+      <ul class="footer-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="about.html">Contact</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&#169; 2026 Hierarchy Wealth Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclosures</a>
+    </div>
+  </div>
+</footer>
+
+</div><!-- end #bp-page -->
+
+<script src="js/algorithm.js"></script>
+<script src="js/app.js"></script>
+<script>
+//  HELPERS 
+function fmtINR(n) {
+  n = Math.round(n);
+  if (isNaN(n)) return '—';
+  if (n >= 1e7)  return '₹' + (n/1e7).toFixed(2) + ' Cr';
+  if (n >= 1e5)  return '₹' + (n/1e5).toFixed(1)  + ' L';
+  if (n >= 1000) return '₹' + (n/1000).toFixed(1)  + ' K';
+  return '₹' + n.toLocaleString('en-IN');
+}
+function fmtFull(n) {
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function riskLabel(v) {
+  return ({1:'Very Conservative',2:'Conservative',3:'Balanced',4:'Growth',5:'Aggressive'})[v] || 'Balanced';
+}
+
+//  LOADING SEQUENCE 
+var loadPct = 0;
+var loadMsgs = [
+  'Initialising algorithm…',
+  'Applying risk & horizon weights…',
+  'Optimising tax efficiency…',
+  'Calculating projections…',
+  'Building your blueprint…',
+  'Almost ready…'
+];
+var msgCursor = 0;
+
+var loadTimer = setInterval(function() {
+  var step = Math.random() * 15 + 5;
+  loadPct = Math.min(loadPct + step, 92);
+  document.getElementById('ld-fill').style.width = loadPct + '%';
+  var idx = Math.floor((loadPct / 100) * loadMsgs.length);
+  idx = Math.min(idx, loadMsgs.length - 1);
+  if (idx !== msgCursor) {
+    msgCursor = idx;
+    document.getElementById('ld-msg').textContent = loadMsgs[msgCursor];
+  }
+}, 280);
+
+function finishLoading() {
+  clearInterval(loadTimer);
+  document.getElementById('ld-fill').style.width = '100%';
+  document.getElementById('ld-msg').textContent = 'Blueprint ready!';
+  setTimeout(function() {
+    var ls = document.getElementById('loading-screen');
+    ls.style.opacity = '0';
+    ls.style.pointerEvents = 'none';
+    document.getElementById('bp-page').style.display = 'block';
+    setTimeout(function() { ls.style.display = 'none'; }, 500);
+  }, 400);
+}
+
+//  MAIN: read record & run algorithm 
+window.addEventListener('load', function() {
+  // Give the loading screen at least 1.8s
+  setTimeout(function() {
+    buildBlueprint();
+  }, 1800);
+});
+
+function buildBlueprint() {
+  // Get the record ID from URL
+  var params  = new URLSearchParams(window.location.search);
+  var id      = params.get('id');
+
+  // Find record
+  var record = null;
+  if (id) record = DB.getById(id);
+  if (!record) {
+    var all = DB.getAll();
+    record = all.length > 0 ? all[0] : null;
+  }
+
+  // Fallback defaults so the page still works
+  if (!record) {
+    record = { corpus: '10000000', risk: '3', horizon: '5 Years', liquidity: 'medium', name: '' };
+  }
+
+  var corpus   = parseInt(record.corpus, 10) || 10000000;
+  var risk     = parseInt(record.risk, 10)   || 3;
+  var horizon  = record.horizon  || '5 Years';
+  var liquidity= record.liquidity|| 'medium';
+  var name     = record.name     || '';
+
+  // RUN THE ALGORITHM
+  var result = ALGO.calculate({ corpus: corpus, riskScore: risk, horizon: horizon, liquidity: liquidity });
+
+  // Render everything
+  renderPage(result, record, name, corpus);
+  finishLoading();
+}
+
+//  RENDER 
+function renderPage(result, record, name, corpus) {
+  var allocs  = result.allocations;
+  var metrics = result.metrics;
+  var scenarios = result.scenarios;
+  var tips    = result.rebalancingTips;
+  var riskKey = result.riskKey;
+  var horizon = result.horizon;
+
+  // Subtitle
+  if (name) {
+    document.getElementById('bp-subtitle').textContent = name.split(' ')[0] + "'s wealth architecture.";
+  }
+
+  // Meta box
+  document.getElementById('bp-meta').innerHTML =
+    row('Corpus',       fmtINR(corpus)) +
+    row('Horizon',      horizon) +
+    row('Risk Profile', riskLabel(result.riskScore)) +
+    row('Date',         new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}));
+
+  function row(k, v) {
+    return '<div class="bp-meta-row"><span class="bm-key">' + k + '</span><span class="bm-val">' + v + '</span></div>';
+  }
+
+  // KPIs
+  document.getElementById('kpi-row').innerHTML =
+    kpi('Projected Annual Return', '<span style="color:var(--green);">+' + metrics.weightedReturn + '%</span>', 'Weighted avg. across all classes') +
+    kpi('Portfolio Volatility',    metrics.weightedVolatility + '%', 'Expected annual price swing') +
+    kpi('Diversification Score',   metrics.diversificationScore + '<span style="font-size:1rem;color:var(--fog);">/100</span>', metrics.assetCount + ' asset classes used') +
+    kpi('Liquidity Score',         metrics.liquidityScore + '<span style="font-size:1rem;color:var(--fog);">/100</span>', 'How quickly you can access funds');
+
+  function kpi(label, val, sub) {
+    return '<div class="kpi-card"><div class="kpi-lbl">' + label + '</div><div class="kpi-val">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  }
+
+  // Alloc subtitle
+  document.getElementById('alloc-sub').textContent =
+    'Optimised for ' + fmtINR(corpus) + ' over ' + horizon + ' at ' + riskLabel(result.riskScore) + ' risk. ' + allocs.length + ' asset classes used.';
+
+  // Allocation list
+  document.getElementById('alloc-list').innerHTML = allocs.map(function(a) {
+    return '<div class="alloc-item">' +
+      '<div class="ai-icon">' + a.icon + '</div>' +
+      '<div><div class="ai-name">' + a.label + '</div><div class="ai-type">' + a.taxNote + '</div></div>' +
+      '<div><div class="ai-pct">' + a.percent + '%</div><div class="ai-amt">' + fmtFull(a.amount) + '</div></div>' +
+      '<div class="ai-bar"><div class="ai-bar-fill" style="width:' + a.percent + '%;background:' + a.color + ';"></div></div>' +
+    '</div>';
+  }).join('');
+
+  // Pie chart
+  renderPie(allocs, corpus);
+
+  // Metrics grid
+  document.getElementById('metrics-grid').innerHTML =
+    metricTile('Expected Return',    '+' + metrics.weightedReturn + '%',  'Per annum, compounded',         Math.min(metrics.weightedReturn*4,100), 'var(--green)') +
+    metricTile('Volatility',         metrics.weightedVolatility + '%',    'Annual standard deviation',     Math.min(metrics.weightedVolatility*3.5,100), 'var(--gold-md)') +
+    metricTile('Diversification',    metrics.diversificationScore + '/100','Across ' + metrics.assetCount + ' asset classes', metrics.diversificationScore, 'var(--blue)') +
+    metricTile('Liquidity',          metrics.liquidityScore + '/100',     'Fund access rating',            metrics.liquidityScore, 'var(--purple)');
+
+  function metricTile(lbl, val, sub, barPct, color) {
+    return '<div class="metric-tile">' +
+      '<div class="mt-label">' + lbl + '</div>' +
+      '<div class="mt-val">' + val + '</div>' +
+      '<div class="mt-sub">' + sub + '</div>' +
+      '<div class="mt-bar"><div class="mt-bar-fill" style="width:' + barPct + '%;background:' + color + ';"></div></div>' +
+    '</div>';
+  }
+
+  // Projections
+  renderProjections(scenarios, corpus);
+
+  // Instruments
+  document.getElementById('inst-grid').innerHTML = allocs.map(function(a) {
+    return '<div class="inst-tile">' +
+      '<div class="inst-class">' + a.icon + ' ' + a.label + '</div>' +
+      '<div class="inst-list">' +
+        a.instruments.map(function(i) { return '<div class="inst-item">' + i + '</div>'; }).join('') +
+      '</div>' +
+      '<div class="inst-ret">~' + a.expectedReturn + '% p.a. expected</div>' +
+    '</div>';
+  }).join('');
+
+  // Tips
+  document.getElementById('tips-list').innerHTML = tips.map(function(t) {
+    return '<div class="tip-item"><div class="tip-icon"></div><div class="tip-text">' + t + '</div></div>';
+  }).join('');
+}
+
+//  PIE CHART 
+function renderPie(allocs, corpus) {
+  var svg = document.getElementById('pie-svg');
+  var cx = 100, cy = 100, r = 75, sw = 30;
+  var circ = 2 * Math.PI * r;
+  var html = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="' + sw + '"/>';
+  var cum = 0;
+  allocs.forEach(function(a) {
+    var dash = (a.percent / 100) * circ;
+    var offset = circ / 4 - (cum / 100) * circ;
+    html += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"' +
+      ' fill="none" stroke="' + a.color + '" stroke-width="' + sw + '"' +
+      ' stroke-dasharray="' + dash + ' ' + (circ - dash) + '"' +
+      ' stroke-dashoffset="' + offset + '"/>';
+    cum += a.percent;
+  });
+  // Centre labels
+  html += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="13" fill="#F9F6F0" font-weight="300">' + fmtINR(corpus) + '</text>';
+  html += '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#9A9490" letter-spacing="1">CORPUS</text>';
+  svg.innerHTML = html;
+
+  document.getElementById('pie-legend').innerHTML = allocs.map(function(a) {
+    return '<div class="legend-row">' +
+      '<div class="legend-dot" style="background:' + a.color + ';"></div>' +
+      '<span>' + a.label + '</span>' +
+      '<span class="legend-pct">' + a.percent + '%</span>' +
+    '</div>';
+  }).join('');
+}
+
+//  PROJECTIONS 
+var _scenarios, _corpus;
+
+function renderProjections(scenarios, corpus) {
+  _scenarios = scenarios;
+  _corpus    = corpus;
+  var years  = [1, 3, 5, 10, 15, 20];
+
+  // Tabs
+  document.getElementById('proj-tabs').innerHTML = years.map(function(y) {
+    return '<button class="proj-tab' + (y === 5 ? ' active' : '') + '" data-y="' + y + '">' + y + 'Y</button>';
+  }).join('');
+
+  document.querySelectorAll('.proj-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.proj-tab').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      updateProjCards(parseInt(btn.dataset.y, 10));
+    });
+  });
+
+  updateProjCards(5);
+  renderChart(scenarios, corpus);
+}
+
+function updateProjCards(y) {
+  var s = _scenarios[y] || { base: _corpus, bull: _corpus, bear: _corpus, gain: 0, gainPct: 0 };
+  var bearGain = s.bear - _corpus;
+  var bullGain = s.bull - _corpus;
+
+  document.getElementById('proj-cards').innerHTML =
+    '<div class="proj-card">' +
+      '<div class="pc-label" style="color:var(--red);"> Bear Case</div>' +
+      '<div class="pc-val">' + fmtFull(s.bear) + '</div>' +
+      '<div class="pc-gain" style="color:var(--red);">' + (bearGain >= 0 ? '+' : '') + fmtINR(bearGain) + ' (' + (((s.bear/_corpus)-1)*100).toFixed(1) + '%)</div>' +
+    '</div>' +
+    '<div class="proj-card" style="border-color:rgba(201,168,76,0.3);background:rgba(201,168,76,0.03);">' +
+      '<div class="pc-label" style="color:var(--gold-md);"> Base Case</div>' +
+      '<div class="pc-val">' + fmtFull(s.base) + '</div>' +
+      '<div class="pc-gain" style="color:var(--green);">+' + fmtINR(s.gain) + ' (+' + s.gainPct + '%)</div>' +
+    '</div>' +
+    '<div class="proj-card">' +
+      '<div class="pc-label" style="color:var(--green);"> Bull Case</div>' +
+      '<div class="pc-val">' + fmtFull(s.bull) + '</div>' +
+      '<div class="pc-gain" style="color:var(--green);">+' + fmtINR(bullGain) + ' (+' + (((s.bull/_corpus)-1)*100).toFixed(1) + '%)</div>' +
+    '</div>';
+}
+
+function renderChart(scenarios, corpus) {
+  var years = [1, 3, 5, 10, 15, 20];
+  var allV  = [corpus];
+  years.forEach(function(y) {
+    var s = scenarios[y];
+    if (s) { allV.push(s.base, s.bull, s.bear); }
+  });
+  var maxV = Math.max.apply(null, allV);
+  var minV = Math.min.apply(null, allV) * 0.95;
+  var W = 800, H = 180, px = 30, py = 15;
+
+  function toX(i) { return px + (i / (years.length - 1)) * (W - 2*px); }
+  function toY(v) { return H - py - ((v - minV) / (maxV - minV)) * (H - 2*py); }
+
+  var basePts = years.map(function(y,i) { return toX(i) + ',' + toY((scenarios[y]||{base:corpus}).base); }).join(' ');
+  var bullPts = years.map(function(y,i) { return toX(i) + ',' + toY((scenarios[y]||{bull:corpus}).bull); }).join(' ');
+  var bearPts = years.map(function(y,i) { return toX(i) + ',' + toY((scenarios[y]||{bear:corpus}).bear); }).join(' ');
+
+  var html = '';
+  // grid lines
+  years.forEach(function(y, i) {
+    html += '<line x1="' + toX(i) + '" y1="' + py + '" x2="' + toX(i) + '" y2="' + (H-py) + '" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>';
+    html += '<text x="' + toX(i) + '" y="' + (H-3) + '" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="#6B6560">' + y + 'Y</text>';
+  });
+  // lines
+  html += '<polyline points="' + bearPts + '" fill="none" stroke="#D68B8B" stroke-width="1.5" opacity="0.6" stroke-dasharray="5 3"/>';
+  html += '<polyline points="' + bullPts + '" fill="none" stroke="#7AB87A" stroke-width="1.5" opacity="0.6" stroke-dasharray="5 3"/>';
+  html += '<polyline points="' + basePts + '" fill="none" stroke="#C9A84C" stroke-width="2" opacity="0.9"/>';
+  // dots on base
+  years.forEach(function(y, i) {
+    var v = (scenarios[y] || {base: corpus}).base;
+    html += '<circle cx="' + toX(i) + '" cy="' + toY(v) + '" r="3" fill="#C9A84C"/>';
+  });
+
+  document.getElementById('proj-chart').innerHTML = html;
+}
+</script>
+</body>
+</html>

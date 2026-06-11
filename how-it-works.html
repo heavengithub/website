@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How It Works — Hierarchy</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+.page-hero { min-height:55vh; display:flex; flex-direction:column; justify-content:flex-end; padding:0 5rem 5rem; position:relative; overflow:hidden; border-bottom:1px solid var(--rule); }
+.hero-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px); background-size:60px 60px; mask-image:linear-gradient(to bottom,transparent,black 40%); }
+.hero-num-bg { position:absolute; right:5rem; bottom:3rem; font-family:var(--serif); font-size:18rem; font-weight:300; color:rgba(201,168,76,0.04); line-height:1; pointer-events:none; user-select:none; }
+.page-title { font-family:var(--serif); font-size:clamp(3rem,6vw,6rem); font-weight:300; line-height:1.05; color:var(--text-primary); position:relative; z-index:2; max-width:700px; }
+.page-title em { font-style:italic; color:var(--gold-md); }
+.page-sub { margin-top:1.5rem; font-size:1rem; line-height:1.85; color:var(--fog); max-width:520px; font-weight:300; position:relative; z-index:2; }
+.breadcrumb { font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--dust); margin-bottom:1.5rem; display:flex; align-items:center; gap:0.6rem; position:relative; z-index:2; }
+.breadcrumb a { color:var(--gold-md); text-decoration:none; }
+
+/* progress nav */
+.prog-nav { position:sticky; top:68px; z-index:50; background:var(--bark); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.07); display:flex; overflow-x:auto; }
+.prog-item { flex:1; min-width:100px; padding:1rem 1.5rem; display:flex; align-items:center; gap:0.6rem; border-right:1px solid rgba(201,168,76,0.06); cursor:pointer; text-decoration:none; transition:background 0.2s; position:relative; }
+.prog-item:last-child { border-right:none; }
+.prog-item::after { content:''; position:absolute; bottom:0;left:0;right:0; height:2px; background:var(--gold-md); transform:scaleX(0); transform-origin:left; transition:transform 0.4s var(--ease-out); }
+.prog-item.active::after { transform:scaleX(1); }
+.prog-num { font-family:var(--serif); font-size:1.3rem; font-weight:300; color:rgba(196,154,42,0.35); transition:color 0.3s; }
+.prog-item.active .prog-num { color:var(--gold-md); }
+.prog-label { font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(237,233,223,0.45); transition:color 0.3s; line-height:1.3; }
+.prog-item.active .prog-label { color:var(--gold-lt); }
+.prog-item:hover { background:var(--gold-subtle); }
+
+/* step sections */
+.step-section { display:grid; grid-template-columns:1fr 1fr; min-height:85vh; border-bottom:1px solid var(--rule); }
+.step-section.flip { direction:rtl; }
+.step-section.flip > * { direction:ltr; }
+.step-content { padding:6rem 5rem; display:flex; flex-direction:column; justify-content:center; position:relative; }
+.step-big-n { position:absolute; top:2.5rem; right:3rem; font-family:var(--serif); font-size:9rem; font-weight:300; color:rgba(201,168,76,0.06); line-height:1; pointer-events:none; }
+.step-h { font-family:var(--serif); font-size:clamp(1.8rem,2.8vw,2.8rem); font-weight:300; line-height:1.2; color:var(--text-primary); margin-bottom:1.2rem; }
+.step-h em { font-style:italic; color:var(--gold-md); }
+.step-p { font-size:0.92rem; line-height:1.9; color:var(--fog); font-weight:300; max-width:420px; margin-bottom:1.8rem; }
+.step-bullets { display:flex; flex-direction:column; gap:0.7rem; }
+.step-bullet { display:flex; align-items:flex-start; gap:0.7rem; font-size:0.82rem; color:var(--fog); line-height:1.6; font-weight:300; }
+.step-bullet::before { content:''; display:block; width:4px; height:4px; border-radius:50%; background:var(--gold-md); margin-top:0.55rem; flex-shrink:0; }
+.step-visual { position:relative; display:flex; align-items:center; justify-content:center; padding:4rem 3rem; background:rgba(201,168,76,0.015); border-left:1px solid var(--rule); overflow:hidden; }
+.step-section.flip .step-visual { border-left:none; border-right:1px solid var(--rule); }
+
+/* visual card (shared) */
+.vis-card { background:rgba(255,255,255,0.02); border:1px solid var(--rule); padding:2rem; width:100%; max-width:380px; position:relative; }
+.vis-card::before { content:''; position:absolute; top:0;left:0; width:1.8rem;height:1.8rem; border-top:1px solid var(--gold-md); border-left:1px solid var(--gold-md); }
+
+/* algo flow */
+.algo-box { background:rgba(255,255,255,0.02); border:1px solid var(--rule); padding:1rem 1.2rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.9rem; transition:border-color 0.3s; }
+.algo-box:hover { border-color:var(--gold-line2); }
+.algo-icon { width:34px;height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0; }
+.algo-connector { width:1px;height:16px;background:rgba(201,168,76,0.15);margin:0 auto 0.4rem; position:relative; }
+.algo-connector::after { content:''; position:absolute; bottom:-4px;left:50%; transform:translateX(-50%); border:4px solid transparent; border-top:4px solid rgba(201,168,76,0.25); }
+.algo-result { background:rgba(201,168,76,0.06); border:1px solid rgba(201,168,76,0.28); padding:0.9rem 1.2rem; margin-top:0.4rem; text-align:center; }
+
+/* pie visual */
+.pie-leg { display:flex; flex-direction:column; gap:0.5rem; }
+.leg-row { display:flex; align-items:center; gap:0.6rem; font-size:0.74rem; color:var(--fog); }
+.leg-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+.leg-pct { margin-left:auto; font-weight:500; color:var(--slate); }
+
+/* monitor */
+.alert-item { display:flex; align-items:center; gap:0.7rem; padding:0.75rem 1rem; border:1px solid var(--rule); font-size:0.76rem; font-weight:300; color:var(--fog); margin-bottom:0.5rem; }
+.alert-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+
+/* faq */
+.faq-section { padding:7rem 5rem; background:var(--cream); border-top:1px solid var(--rule); }
+.faq-grid { display:grid; grid-template-columns:1fr 2fr; gap:6rem; align-items:start; }
+.faq-item { border-bottom:1px solid rgba(201,168,76,0.07); }
+.faq-q { padding:1.4rem 0; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:0.88rem; font-weight:500; color:var(--slate); gap:1rem; }
+.faq-icon { width:20px;height:20px;border:1px solid rgba(201,168,76,0.22);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.3s;font-size:0.9rem;color:var(--gold-md); }
+.faq-item.open .faq-icon { background:var(--gold-md);color:var(--bark);transform:rotate(45deg); }
+.faq-a { max-height:0;overflow:hidden;transition:max-height 0.4s var(--ease-out);font-size:0.84rem;line-height:1.85;color:var(--fog);font-weight:300; }
+.faq-item.open .faq-a { max-height:200px;padding-bottom:1.5rem; }
+
+@media (max-width:900px) {
+  .page-hero { padding:0 2rem 4rem; min-height:45vh; }
+  .hero-num-bg { display:none; }
+  .prog-nav { display:none; }
+  .step-section,.step-section.flip { grid-template-columns:1fr; direction:ltr; }
+  .step-visual { min-height:320px; border-left:none; border-top:1px solid var(--rule); }
+  .step-section.flip .step-visual { border-right:none; border-top:1px solid var(--rule); }
+  .step-content { padding:4rem 2rem; }
+  .faq-grid { grid-template-columns:1fr; gap:2rem; }
+  .faq-section { padding:5rem 2rem; }
+}
+</style>
+
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<nav class="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html" class="active">How It Works</a></li>
+    <li><a href="assets.html">Asset Classes</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="advisor.html">AI Advisor</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-grid"></div>
+  <div class="hero-num-bg">5</div>
+  <div class="breadcrumb"><a href="index.html">Hierarchy</a> <span style="color:rgba(255,255,255,0.15);">/</span> How It Works</div>
+  <h1 class="page-title">From capital to a complete<br><em>wealth architecture.</em></h1>
+  <p class="page-sub">Five precise steps — from entering your corpus to receiving a diversified blueprint spanning every meaningful asset class.</p>
+</div>
+
+<nav class="prog-nav" id="prog-nav">
+  <a class="prog-item active" href="#step1" data-step="1"><div class="prog-num">01</div><div class="prog-label">Enter<br>Corpus</div></a>
+  <a class="prog-item" href="#step2" data-step="2"><div class="prog-num">02</div><div class="prog-label">Set<br>Parameters</div></a>
+  <a class="prog-item" href="#step3" data-step="3"><div class="prog-num">03</div><div class="prog-label">Algorithm<br>Analysis</div></a>
+  <a class="prog-item" href="#step4" data-step="4"><div class="prog-num">04</div><div class="prog-label">Your<br>Blueprint</div></a>
+  <a class="prog-item" href="#step5" data-step="5"><div class="prog-num">05</div><div class="prog-label">Monitor<br>& Refine</div></a>
+</nav>
+
+<!-- STEP 1 -->
+<div class="step-section" id="step1">
+  <div class="step-content fade-up">
+    <div class="eyebrow">Step One</div>
+    <div class="step-big-n">01</div>
+    <h2 class="step-h">Enter your<br><em>investable capital.</em></h2>
+    <p class="step-p">Tell us exactly how much you want to deploy. Every recommendation scales precisely to your corpus — ₹5 lakh to ₹500 crore.</p>
+    <div class="step-bullets">
+      <div class="step-bullet">No minimums — our analysis works at every wealth level</div>
+      <div class="step-bullet">Indian numbering: lakhs, crores — not millions</div>
+      <div class="step-bullet">Input a range if your deployable amount is flexible</div>
+      <div class="step-bullet">Your data is never stored before signup — privacy by design</div>
+    </div>
+  </div>
+  <div class="step-visual">
+    <div class="vis-card fade-up">
+      <div style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--dust);margin-bottom:0.5rem;">Your investable corpus</div>
+      <div style="font-family:var(--serif);font-size:2.4rem;font-weight:300;color:var(--text-primary);margin-bottom:1.2rem;border-bottom:1px solid var(--rule);padding-bottom:0.8rem;">₹1,00,00,000<span style="display:inline-block;width:2px;height:1.6rem;background:var(--gold-md);vertical-align:middle;margin-left:3px;animation:blink 1s step-end infinite;"></span></div>
+      <div style="font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dust);margin-bottom:0.6rem;">Quick select</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.2rem;">
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">₹5L</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">₹25L</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid rgba(201,168,76,0.4);background:rgba(201,168,76,0.1);color:var(--gold-md);">₹1 Cr</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">₹5 Cr</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">₹10 Cr+</span>
+      </div>
+      <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.2);padding:0.7rem 1rem;font-size:0.72rem;color:var(--gold-md);">↳ Unlocks: Real estate, SGBs, equity MFs, direct stocks</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step-section flip" id="step2">
+  <div class="step-content fade-up">
+    <div class="eyebrow">Step Two</div>
+    <div class="step-big-n">02</div>
+    <h2 class="step-h">Define your<br><em>parameters.</em></h2>
+    <p class="step-p">Two inputs shape everything: risk appetite and investment horizon. These determine how aggressively to weight growth assets versus stability anchors.</p>
+    <div class="step-bullets">
+      <div class="step-bullet">Risk from conservative (capital preservation) to aggressive (high-growth)</div>
+      <div class="step-bullet">Horizon from 1 year to 30+ years — massively changes allocation logic</div>
+      <div class="step-bullet">Liquidity preference — how much should remain accessible</div>
+      <div class="step-bullet">Tax bracket for optimised post-tax return modelling</div>
+    </div>
+  </div>
+  <div class="step-visual">
+    <div class="vis-card fade-up">
+      <div style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--dust);margin-bottom:0.6rem;">Investment horizon</div>
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">1–3 Yrs</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid rgba(201,168,76,0.4);background:rgba(201,168,76,0.1);color:var(--gold-md);">5–7 Yrs</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">10 Yrs</span>
+        <span style="font-size:0.66rem;padding:0.28rem 0.7rem;border:1px solid var(--rule);color:var(--dust);">15+ Yrs</span>
+      </div>
+      <div style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--dust);margin-bottom:0.5rem;">Risk appetite</div>
+      <div style="width:100%;height:2px;background:rgba(255,255,255,0.06);position:relative;margin-bottom:0.4rem;">
+        <div style="position:absolute;top:0;left:0;height:100%;width:55%;background:var(--gold-md);"></div>
+        <div style="position:absolute;top:50%;left:55%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--gold-md);border:2px solid var(--bark);"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--dust);margin-bottom:1.2rem;"><span>Conservative</span><span>Balanced</span><span>Aggressive</span></div>
+      <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.2);padding:0.7rem 1rem;font-size:0.72rem;color:var(--gold-md);">↳ Profile: Balanced · Real estate + MF heavy</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step-section" id="step3">
+  <div class="step-content fade-up">
+    <div class="eyebrow">Step Three</div>
+    <div class="step-big-n">03</div>
+    <h2 class="step-h">Our algorithm<br><em>analyses everything.</em></h2>
+    <p class="step-p">Hierarchy's engine runs simulations across 12+ asset categories — including immovable assets like land and commercial property that most platforms ignore entirely.</p>
+    <div class="step-bullets">
+      <div class="step-bullet">Modern Portfolio Theory meets Indian market realities</div>
+      <div class="step-bullet">Real estate micro-market data for Tier-1, 2, and 3 cities</div>
+      <div class="step-bullet">Current interest rate environment baked into FD and bond weights</div>
+      <div class="step-bullet">Tax efficiency across LTCG, STCG, indexation benefits</div>
+    </div>
+  </div>
+  <div class="step-visual">
+    <div style="width:100%;max-width:380px;" class="fade-up">
+      <div class="algo-box"><div class="algo-icon" style="background:rgba(201,168,76,0.1);"></div><div><div style="font-size:0.8rem;font-weight:500;color:var(--slate);margin-bottom:0.1rem;">Risk-Return Optimisation</div><div style="font-size:0.7rem;color:var(--dust);font-weight:300;">Efficient frontier across your inputs</div></div></div>
+      <div class="algo-connector"></div>
+      <div class="algo-box"><div class="algo-icon" style="background:rgba(122,184,122,0.1);"></div><div><div style="font-size:0.8rem;font-weight:500;color:var(--slate);margin-bottom:0.1rem;">Market Correlation Engine</div><div style="font-size:0.7rem;color:var(--dust);font-weight:300;">Cross-asset correlation to reduce volatility</div></div></div>
+      <div class="algo-connector"></div>
+      <div class="algo-box"><div class="algo-icon" style="background:rgba(107,158,214,0.1);"></div><div><div style="font-size:0.8rem;font-weight:500;color:var(--slate);margin-bottom:0.1rem;">Tax Optimisation Layer</div><div style="font-size:0.7rem;color:var(--dust);font-weight:300;">Post-tax yield modelling for your bracket</div></div></div>
+      <div class="algo-connector"></div>
+      <div class="algo-box"><div class="algo-icon" style="background:rgba(184,143,214,0.1);"></div><div><div style="font-size:0.8rem;font-weight:500;color:var(--slate);margin-bottom:0.1rem;">Immovable Asset Scan</div><div style="font-size:0.7rem;color:var(--dust);font-weight:300;">Land and property by city-tier opportunity</div></div></div>
+      <div class="algo-connector"></div>
+      <div class="algo-result"><div style="font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-md);margin-bottom:0.3rem;">Blueprint Generated</div><div style="font-family:var(--serif);font-size:1.2rem;font-weight:300;color:var(--text-primary);">Complete allocation across 12 asset classes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step-section flip" id="step4">
+  <div class="step-content fade-up">
+    <div class="eyebrow">Step Four</div>
+    <div class="step-big-n">04</div>
+    <h2 class="step-h">Receive your<br><em>complete blueprint.</em></h2>
+    <p class="step-p">Your personalised allocation arrives in seconds — exact rupee amounts, rationale for every asset, and projected outcomes at 1, 3, 5, and 10 years.</p>
+    <div class="step-bullets">
+      <div class="step-bullet">Exact rupee amounts per asset class, not just percentages</div>
+      <div class="step-bullet">Specific instruments recommended within each category</div>
+      <div class="step-bullet">Projected returns at multiple time horizons</div>
+      <div class="step-bullet">Risk scenario modelling — best case, base case, bear case</div>
+    </div>
+    <a href="index.html#start" class="btn-primary" style="display:inline-block;margin-top:2rem;;color:#EDE9DF!important;">Generate Yours →</a>
+  </div>
+  <div class="step-visual">
+    <div style="width:100%;max-width:380px;" class="fade-up">
+      <div style="display:flex;gap:1.5rem;align-items:center;margin-bottom:2rem;">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="22"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#C9A84C" stroke-width="22" stroke-dasharray="94.2 219.8" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#7AB87A" stroke-width="22" stroke-dasharray="69.1 244.9" stroke-dashoffset="-94.2" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#6B9ED6" stroke-width="22" stroke-dasharray="56.5 257.5" stroke-dashoffset="-163.3" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#B88FD6" stroke-width="22" stroke-dasharray="47.1 266.9" stroke-dashoffset="-219.8" transform="rotate(-90 65 65)"/>
+          <circle cx="65" cy="65" r="50" fill="none" stroke="#E8D5A3" stroke-width="22" stroke-dasharray="31.4 282.6" stroke-dashoffset="-266.9" transform="rotate(-90 65 65)"/>
+          <text x="65" y="60" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="13" fill="#F9F6F0" font-weight="300">₹1 Cr</text>
+          <text x="65" y="74" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="7" fill="#9A9490" letter-spacing="1">BALANCED</text>
+        </svg>
+        <div class="pie-leg">
+          <div class="leg-row"><div class="leg-dot" style="background:#C9A84C;"></div>Real Estate<div class="leg-pct">30%</div></div>
+          <div class="leg-row"><div class="leg-dot" style="background:#7AB87A;"></div>Mutual Funds<div class="leg-pct">22%</div></div>
+          <div class="leg-row"><div class="leg-dot" style="background:#6B9ED6;"></div>Equities<div class="leg-pct">18%</div></div>
+          <div class="leg-row"><div class="leg-dot" style="background:#B88FD6;"></div>Fixed Deposits<div class="leg-pct">15%</div></div>
+          <div class="leg-row"><div class="leg-dot" style="background:#E8D5A3;"></div>Gold<div class="leg-pct">10%</div></div>
+          <div class="leg-row"><div class="leg-dot" style="background:#D68B8B;"></div>Bonds<div class="leg-pct">5%</div></div>
+        </div>
+      </div>
+      <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.25);padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.7rem;color:var(--fog);font-weight:300;">Projected 5Y Return</div>
+        <div style="font-family:var(--serif);font-size:1.5rem;color:var(--green);">+14.2% p.a.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step-section" id="step5">
+  <div class="step-content fade-up">
+    <div class="eyebrow">Step Five</div>
+    <div class="step-big-n">05</div>
+    <h2 class="step-h">Monitor, refine,<br><em>and grow.</em></h2>
+    <p class="step-p">Hierarchy monitors market shifts, triggers rebalancing alerts, and connects you to verified advisors for execution — all on your terms.</p>
+    <div class="step-bullets">
+      <div class="step-bullet">Real-time rebalancing alerts when allocations drift</div>
+      <div class="step-bullet">Annual portfolio review with updated market data</div>
+      <div class="step-bullet">Advisor network for RE, bonds, and structured products</div>
+      <div class="step-bullet">Scenario modelling — "what if gold drops 20%?"</div>
+    </div>
+  </div>
+  <div class="step-visual">
+    <div style="width:100%;max-width:380px;" class="fade-up">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid var(--rule);">
+        <div style="font-family:var(--serif);font-size:1.1rem;font-weight:300;color:var(--text-primary);">Portfolio Health</div>
+        <div style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--dust);">May 2026</div>
+      </div>
+      <div style="height:90px;background:rgba(255,255,255,0.01);border:1px solid var(--rule);padding:0.8rem;overflow:hidden;margin-bottom:1rem;">
+        <svg width="100%" height="60" viewBox="0 0 320 60" preserveAspectRatio="none">
+          <polyline points="0,50 40,42 80,45 120,30 160,34 200,22 240,26 280,14 320,18" fill="none" stroke="#C9A84C" stroke-width="1.5" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="alert-item"><div class="alert-dot" style="background:var(--green);"></div>Portfolio on track — no action needed</div>
+      <div class="alert-item"><div class="alert-dot" style="background:var(--gold-md);"></div>Gold allocation drifted +2% — review suggested</div>
+      <div class="alert-item"><div class="alert-dot" style="background:var(--red);"></div>RE market cooling in your city — note ready</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="faq-section">
+  <div class="faq-grid">
+    <div>
+      <div class="eyebrow">Questions</div>
+      <h2 class="section-title">What you might<br>be wondering.</h2>
+      <p class="section-body" style="max-width:280px;margin-top:1rem;">Answers to the questions we hear most from first-time users.</p>
+    </div>
+    <div>
+      <div class="faq-item open"><div class="faq-q" onclick="toggleFAQ(this)">Is Hierarchy free?<div class="faq-icon">+</div></div><div class="faq-a">Yes, entirely. Generating your blueprint costs nothing. Advisor connections are optional and separately priced by the advisor.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How does real estate fit into a digital tool?<div class="faq-icon">+</div></div><div class="faq-a">We recommend allocation percentages and city-tier categories. For execution, you connect with verified real estate advisors. We don't list properties — we structure your thinking around them.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Is my financial data safe?<div class="faq-icon">+</div></div><div class="faq-a">You don't provide account details, PAN, or Aadhaar. You input a corpus number; we return a strategy. No personally identifiable information is stored before signup.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">Can NRIs use this?<div class="faq-icon">+</div></div><div class="faq-a">Yes. We have an NRI mode accounting for FEMA regulations, NRE/NRO structures, and property ownership restrictions. Toggle it when entering your corpus.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="toggleFAQ(this)">How often should I re-run the analysis?<div class="faq-icon">+</div></div><div class="faq-a">Whenever your corpus changes significantly, interest rates shift, or 12 months have passed. Registered users receive quarterly nudges with updated recommendations.</div></div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:7rem 5rem;text-align:center;position:relative;overflow:hidden;border-top:1px solid var(--rule);">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,0.05) 0%,transparent 70%);pointer-events:none;"></div>
+  <h2 style="font-family:var(--serif);font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;color:var(--text-primary);margin-bottom:1.2rem;position:relative;z-index:1;">You know the process.<br><em style="color:var(--gold-md);font-style:italic;">Start yours.</em></h2>
+  <p style="font-size:0.92rem;color:var(--fog);font-weight:300;max-width:460px;margin:0 auto 3rem;line-height:1.85;position:relative;z-index:1;">Enter your corpus and receive a complete wealth architecture blueprint in under 60 seconds.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;position:relative;z-index:1;flex-wrap:wrap;">
+    <a href="index.html#start" class="btn-primary" style="color:#EDE9DF!important;">Build My Blueprint</a>
+    <a href="about.html" class="btn-ghost">About Hierarchy</a>
+  </div>
+</div>
+
+<footer class="main-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-wordmark">Hierarchy.</span>
+      <p class="footer-strapline">India&#x2019;s first AI-powered wealth architecture platform. 12 asset classes. 60 seconds. Zero PAN required.</p>
+      <p class="footer-sebi">SEBI Disclaimer: Educational information only. Not SEBI-registered investment advice.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Product</span>
+      <ul class="footer-links">
+        <li><a href="how-it-works.html">How It Works</a></li>
+        <li><a href="assets.html">Asset Classes</a></li>
+        <li><a href="index.html#start">Build Blueprint</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Resources</span>
+      <ul class="footer-links">
+        <li><a href="#">SGB Guide</a></li>
+        <li><a href="#">FD Laddering</a></li>
+        <li><a href="#">ELSS Tax Saving</a></li>
+        <li><a href="#">NRI Investing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Company</span>
+      <ul class="footer-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="about.html">Contact</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&#169; 2026 Hierarchy Wealth Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclosures</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+
+// Progress nav highlight on scroll
+const steps = ['step1','step2','step3','step4','step5'];
+const items = document.querySelectorAll('.prog-item');
+const sObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = steps.indexOf(e.target.id);
+      items.forEach((it,i) => it.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.4 });
+steps.forEach(id => { const el = document.getElementById(id); if(el) sObs.observe(el); });
+
+// Smooth scroll prog nav
+items.forEach(item => {
+  item.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(item.getAttribute('href'));
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior:'smooth' });
+  });
+});
+
+function toggleFAQ(el) {
+  const item = el.parentElement;
+  const open = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!open) item.classList.add('open');
+}
+</script>
+
+<!-- Floating AI Advisor Button -->
+<a href="advisor.html" id="advisor-float" style="
+  position:fixed; bottom:2rem; right:2rem; z-index:700;
+  width:56px; height:56px; border-radius:50%;
+  background:var(--forest); border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 24px rgba(24,28,16,0.18);
+  transition:all 0.3s; cursor:none;
+  text-decoration:none;
+" onmouseover="this.style.background='var(--gold)';this.style.transform='scale(1.08)'" 
+   onmouseout="this.style.background='var(--forest)';this.style.transform='scale(1)'">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="12" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="15" cy="10" r="1" fill="#C49A2A"/>
+  </svg>
+  <div style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#3A6E48;border:2px solid var(--parchment);animation:breathe 2s ease-in-out infinite;"></div>
+</a>
+
+</body>
+</html>

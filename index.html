@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Hierarchy — Intelligent Wealth Architecture for India. A complete portfolio blueprint across 12 asset classes in 60 seconds."/>
+<title>Hierarchy — Intelligent Wealth Architecture</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+/* ─ PAGE-LEVEL STYLES ─────────────────────────────────── */
+
+/* HERO */
+.hero {
+  min-height: 100vh; position: relative;
+  display: flex; align-items: center;
+  padding-top: var(--nav-h); overflow: hidden;
+  background: var(--parchment);
+}
+#hero-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; display: block;
+  pointer-events: none; z-index: 0;
+}
+.hero-inner {
+  position: relative; z-index: 1;
+  max-width: 1300px; width: 100%;
+  margin: 0 auto; padding: 5rem var(--gutter) 5rem;
+  display: grid; grid-template-columns: 1fr 420px; gap: 5rem; align-items: center;
+}
+
+.hero-kicker {
+  font-family: var(--sans); font-size: 0.57rem; font-weight: 400;
+  letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold);
+  display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2rem;
+  animation: rise .8s var(--ease) both;
+}
+.hero-kicker-line { width: 2rem; height: 1px; background: var(--gold); flex-shrink: 0; }
+.hero-kicker-dot  { width: 4px; height: 4px; border-radius: 50%; background: var(--sage); flex-shrink: 0; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+@keyframes rise    { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+@keyframes riseD1  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+@keyframes riseD2  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+@keyframes riseD3  { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+
+.hero-h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 4.8vw, 5.5rem);
+  font-weight: 300; line-height: 1.06;
+  color: var(--forest); letter-spacing: -0.01em;
+  margin-bottom: 1.8rem;
+  animation: riseD1 .9s var(--ease) .08s both;
+}
+.hero-h1 em { font-style: italic; color: var(--gold-md); font-weight: 300; }
+
+.hero-sub {
+  font-size: 0.9rem; line-height: 2; color: var(--fog);
+  max-width: 430px; margin-bottom: 2.6rem; font-weight: 300;
+  animation: riseD2 .9s var(--ease) .18s both;
+}
+
+.hero-actions {
+  display: flex; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 3rem;
+  animation: riseD3 .9s var(--ease) .28s both;
+}
+
+.hero-rule { width: 100%; height: 1px; background: var(--rule); margin: 2rem 0 1.6rem; animation: riseD3 .9s var(--ease) .38s both; }
+
+.hero-meta {
+  display: flex; gap: 2.5rem; flex-wrap: wrap;
+  animation: riseD3 .9s var(--ease) .42s both;
+}
+.hero-meta-item { display: flex; flex-direction: column; gap: 0.22rem; }
+.hero-meta-val  { font-family: var(--serif); font-size: 1.55rem; font-weight: 300; color: var(--forest); line-height: 1; }
+.hero-meta-val sup { font-size: 0.7rem; color: var(--gold); vertical-align: super; }
+.hero-meta-lbl  { font-size: 0.57rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dust); }
+
+/* SAMPLE CARD */
+.sample-card {
+  background: var(--white); border: 1px solid var(--rule-md);
+  padding: 1.8rem; position: relative;
+  box-shadow: 0 4px 40px rgba(24,28,16,0.07), 0 0 0 1px var(--rule);
+  animation: rise .9s var(--ease) .1s both;
+}
+.sample-card::before { content:''; position:absolute; top:0; left:0; width:1.6rem; height:1.6rem; border-top:1.5px solid var(--gold); border-left:1.5px solid var(--gold); }
+.sample-card::after  { content:''; position:absolute; bottom:0; right:0; width:1.6rem; height:1.6rem; border-bottom:1.5px solid var(--gold); border-right:1.5px solid var(--gold); }
+.sc-label { font-size: 0.55rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.25rem; }
+.sc-amount { font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--forest); line-height: 1.1; margin-bottom: 0.15rem; }
+.sc-sub { font-size: 0.7rem; color: var(--fog); margin-bottom: 1.2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.sc-bars-lbl { font-size: 0.55rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dust); margin-bottom: 0.85rem; }
+.sc-bars { display: flex; flex-direction: column; gap: 0.6rem; }
+.sc-row { display: flex; align-items: center; gap: 0.7rem; }
+.sc-name  { font-size: 0.7rem; color: var(--fog); width: 88px; flex-shrink: 0; }
+.sc-track { flex: 1; height: 2px; background: var(--linen); }
+.sc-fill  { height: 100%; }
+.sc-pct   { font-size: 0.7rem; font-weight: 500; color: var(--slate); width: 28px; text-align: right; flex-shrink: 0; }
+.sc-footer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+.sc-rl { font-size: 0.55rem; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dust); margin-bottom: 0.18rem; }
+.sc-rv { font-family: var(--serif); font-size: 1.4rem; font-weight: 400; color: var(--sage); }
+.sc-badge { font-size: 0.54rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.22rem 0.65rem; border: 1px solid var(--gold-line); color: var(--gold); }
+
+/* MARQUEE */
+.marquee-bar {
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  background: var(--cream); padding: 0; overflow: hidden;
+}
+.marquee-track {
+  display: flex; width: max-content;
+  animation: marqueeAnim 32s linear infinite;
+}
+@keyframes marqueeAnim { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+.marquee-word {
+  font-family: var(--serif); font-size: clamp(2.2rem,3.8vw,4rem);
+  font-weight: 300; color: var(--linen); letter-spacing: -0.01em;
+  padding: 1.2rem 2.2rem; white-space: nowrap; line-height: 1;
+  transition: color .4s;
+}
+.marquee-word:hover { color: var(--forest); }
+.marquee-word em { font-style: italic; color: rgba(150,113,10,0.25); }
+.marquee-word:hover em { color: var(--gold); }
+
+/* DIVIDER LINE */
+.div-line { border: none; border-top: 1px solid var(--rule); margin: 0; }
+
+/* STATS */
+.stats-band { display: grid; grid-template-columns: repeat(4,1fr); background: var(--parchment); }
+.stat-cell {
+  padding: 3rem var(--gutter); border-right: 1px solid var(--rule);
+  position: relative; overflow: hidden; transition: background .35s;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-cell:hover { background: var(--cream); }
+.stat-cell::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .5s var(--ease);
+}
+.stat-cell:hover::after { transform: scaleX(1); }
+.stat-n { font-family: var(--serif); font-size: 3rem; font-weight: 300; color: var(--forest); line-height: 1; margin-bottom: 0.5rem; }
+.stat-n sup { font-size: 1.1rem; color: var(--gold); }
+.stat-l { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dust); }
+
+/* FEATURES */
+.features-section { padding: 8rem var(--gutter); background: var(--cream); }
+.features-max { max-width: 1300px; margin: 0 auto; }
+.feat-header { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-bottom: 5rem; align-items: end; }
+.feat-header-right .section-body { max-width: 360px; }
+.features-grid { display: grid; grid-template-columns: repeat(3,1fr); border-top: 1px solid var(--rule); }
+.feat-tile {
+  padding: 2.8rem 2.2rem; border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  position: relative; overflow: hidden; transition: background .3s;
+}
+.feat-tile:nth-child(3n) { border-right: none; }
+.feat-tile:nth-last-child(-n+3) { border-bottom: none; }
+.feat-tile:hover { background: var(--parchment); }
+.feat-tile::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0; background: var(--gold-tint);
+  transition: width .4s var(--ease);
+}
+.feat-tile:hover::before { width: 100%; }
+.feat-num { font-family: var(--serif); font-size: 2.2rem; font-weight: 300; color: rgba(150,113,10,0.15); line-height: 1; margin-bottom: 1.6rem; position: relative; }
+.feat-name { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.7rem; position: relative; }
+.feat-desc { font-size: 0.8rem; line-height: 1.8; color: var(--fog); font-weight: 300; position: relative; }
+
+/* HOW */
+.how-section { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.how-left  { padding: 7rem var(--gutter); background: var(--parchment); border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+.how-right { padding: 7rem var(--gutter); background: var(--cream); display: flex; flex-direction: column; justify-content: center; }
+.step-item { padding: 1.8rem 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 2.5rem 1fr; gap: 1.2rem; align-items: start; cursor: default; transition: padding-left .3s; }
+.step-item:first-child { border-top: 1px solid var(--rule); }
+.step-item:hover { padding-left: 0.5rem; border-left: 1px solid var(--gold); }
+.step-n { font-family: var(--serif); font-size: 1.6rem; font-weight: 300; color: rgba(150,113,10,0.2); line-height: 1.2; }
+.step-t { font-size: 0.84rem; font-weight: 500; color: var(--forest); margin-bottom: 0.35rem; }
+.step-d { font-size: 0.78rem; line-height: 1.75; color: var(--fog); font-weight: 300; }
+
+/* ASSETS */
+.assets-section { padding: 8rem var(--gutter); background: var(--parchment); }
+.assets-max { max-width: 1300px; margin: 0 auto; }
+.assets-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.5rem; flex-wrap: wrap; gap: 1rem; }
+.assets-grid { display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid var(--rule); }
+.asset-tile {
+  padding: 2rem 1.8rem; border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  position: relative; overflow: hidden; transition: background .3s;
+}
+.asset-tile:nth-child(4n) { border-right: none; }
+.asset-tile:nth-last-child(-n+4) { border-bottom: none; }
+.asset-tile:hover { background: var(--cream); }
+.asset-tile::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .4s var(--ease); }
+.asset-tile:hover::after { transform:scaleX(1); }
+
+.asset-name  { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.35rem; }
+.asset-range { font-family: var(--serif); font-size: 1.15rem; font-weight: 300; color: var(--gold-md); margin-bottom: 0.45rem; }
+.asset-desc  { font-size: 0.72rem; line-height: 1.7; color: var(--fog); font-weight: 300; }
+
+/* BUILDER */
+.builder-wrap { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.builder-left  { padding: 7rem var(--gutter); background: var(--cream); border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; }
+.builder-right { padding: 6rem var(--gutter); background: var(--parchment); display: flex; align-items: center; justify-content: center; }
+.widget {
+  background: var(--white); border: 1px solid var(--rule-md);
+  padding: 2.4rem; width: 100%; max-width: 400px; position: relative;
+  box-shadow: 0 4px 32px rgba(24,28,16,0.06);
+}
+.widget::before { content:''; position:absolute; top:0; left:0; width:1.6rem; height:1.6rem; border-top:1.5px solid var(--gold); border-left:1.5px solid var(--gold); }
+.widget::after  { content:''; position:absolute; bottom:0; right:0; width:1.6rem; height:1.6rem; border-bottom:1.5px solid var(--gold); border-right:1.5px solid var(--gold); }
+
+.widget-label { font-family:var(--sans); font-size:0.57rem; font-weight:400; letter-spacing:0.18em; text-transform:uppercase; color:var(--dust); display:block; margin-bottom:0.5rem; }
+.corpus-wrap  { position:relative; margin-bottom:1.5rem; }
+.corpus-sym   { position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); font-family:var(--serif); font-size:1.2rem; color:var(--gold-md); pointer-events:none; }
+.corpus-input { width:100%; background:var(--cream); border:1px solid var(--rule-md); color:var(--forest); font-family:var(--serif); font-size:1.8rem; font-weight:300; padding:0.7rem 1rem 0.7rem 2rem; outline:none; transition:border-color .25s, background .25s; }
+.corpus-input:focus { border-color:var(--gold-md); background:var(--white); }
+.corpus-input::placeholder { color:var(--dust); }
+
+.horizon-btns { display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:1.4rem; }
+.horizon-btn { font-family:var(--sans); font-size:0.62rem; font-weight:400; letter-spacing:0.12em; text-transform:uppercase; padding:0.4rem 0.85rem; border:1px solid var(--rule-md); background:var(--parchment); color:var(--fog); transition:all .2s; }
+.horizon-btn.active, .horizon-btn:hover { background:var(--forest); color:var(--on-dark); border-color:var(--forest); }
+
+.risk-slider { width:100%; -webkit-appearance:none; appearance:none; height:1px; background:var(--rule-md); outline:none; margin-bottom:0.35rem; }
+.risk-slider::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:var(--gold-md); border:2px solid var(--white); box-shadow:0 0 0 1px var(--gold-line2); }
+.risk-labels { display:flex; justify-content:space-between; font-size:0.57rem; font-weight:400; letter-spacing:0.1em; text-transform:uppercase; color:var(--dust); margin-bottom:0.2rem; }
+.liquidity-row { display:flex; gap:0.35rem; margin-bottom:1.5rem; }
+.liq-btn { flex:1; font-family:var(--sans); font-size:0.6rem; font-weight:400; letter-spacing:0.1em; text-transform:uppercase; padding:0.42rem 0.3rem; border:1px solid var(--rule-md); background:var(--parchment); color:var(--fog); text-align:center; transition:all .2s; }
+.liq-btn.active, .liq-btn:hover { background:var(--gold-tint); color:var(--gold); border-color:var(--gold-line2); }
+
+.widget-btn { width:100%; padding:0.92rem; background:var(--forest); color:#EDE9DF !important; border:none; font-family:var(--sans); font-size:0.68rem; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; transition:background .3s; }
+.widget-btn:hover { background:var(--gold); }
+.widget-note { margin-top:2rem; padding:1.1rem 1.3rem 1.1rem 1.1rem; border-left:1px solid var(--gold-line2); background:var(--gold-tint); }
+.widget-note-t { font-size:0.57rem; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:0.3rem; }
+.widget-note-b { font-size:0.77rem; color:var(--fog); line-height:1.75; font-weight:300; }
+
+/* TESTIMONIAL */
+.testimonial-section {
+  padding: 9rem var(--gutter); text-align: center;
+  position: relative; overflow: hidden; background: var(--bark);
+}
+.t-bg-quote {
+  font-family: var(--serif); font-size: 22rem; line-height: 1;
+  color: rgba(150,113,10,0.05); position: absolute;
+  top: -5rem; left: 50%; transform: translateX(-50%);
+  pointer-events: none; user-select: none;
+}
+.t-eyebrow {
+  font-size: 0.57rem; font-weight: 400; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--gold);
+  display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+  margin-bottom: 3rem; position: relative; z-index: 1;
+}
+.t-eyebrow::before, .t-eyebrow::after { content:''; display:block; width:2rem; height:1px; background:var(--gold); }
+.t-quote {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2vw, 1.9rem);
+  font-weight: 300; font-style: italic;
+  color: var(--on-dark); max-width: 680px;
+  margin: 0 auto 2.5rem; line-height: 1.7;
+  position: relative; z-index: 1;
+  transition: opacity .45s, transform .45s;
+}
+.t-author {
+  font-size: 0.62rem; font-weight: 400; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--gold);
+  position: relative; z-index: 1;
+}
+.t-dots { display:flex; gap:0.55rem; justify-content:center; margin-top:2.5rem; position:relative; z-index:1; }
+.t-dot  { width:5px; height:5px; border-radius:50%; background:rgba(237,233,223,0.15); transition:background .3s; }
+.t-dot.active { background:var(--gold); }
+
+/* PRICING */
+.pricing-section { padding: 8rem var(--gutter); background: var(--parchment); border-top: 1px solid var(--rule); }
+.pricing-max { max-width: 1300px; margin: 0 auto; }
+.billing-wrap { display:flex; align-items:center; gap:1rem; margin: 2rem 0 3.5rem; }
+.billing-lbl { font-size:0.62rem; font-weight:400; letter-spacing:0.14em; text-transform:uppercase; color:var(--fog); transition:color .2s; }
+.billing-lbl.on { color:var(--forest); }
+.toggle-track { width:42px; height:22px; background:var(--rule-md); border-radius:11px; position:relative; transition:background .3s; }
+.toggle-track.on { background:var(--forest); }
+.toggle-thumb { position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:var(--white); box-shadow:0 1px 4px rgba(24,28,16,0.16); transition:left .3s var(--ease); }
+.toggle-track.on .toggle-thumb { left:23px; }
+.save-tag { font-size:0.57rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; padding:0.2rem 0.65rem; background:rgba(58,110,72,0.08); color:var(--sage); border:1px solid rgba(58,110,72,0.2); }
+
+.plans-row { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--rule); }
+.plan-card { padding:3rem 2.4rem; border-right:1px solid var(--rule); display:flex; flex-direction:column; position:relative; background:var(--white); }
+.plan-card:last-child { border-right:none; }
+.plan-card.featured { background:var(--bark2); }
+
+.plan-badge { position:absolute; top:-1px; left:50%; transform:translateX(-50%); font-size:0.52rem; font-weight:500; letter-spacing:0.18em; text-transform:uppercase; padding:0.25rem 1rem; background:var(--gold); color:var(--bark); white-space:nowrap; }
+
+.plan-tier { font-size:0.57rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase; color:var(--dust); margin-bottom:1rem; }
+.plan-card.featured .plan-tier { color:rgba(237,233,223,0.38); }
+
+.plan-price { font-family:var(--serif); font-size:3rem; font-weight:300; color:var(--forest); line-height:1; margin-bottom:0.25rem; }
+.plan-card.featured .plan-price { color:var(--on-dark); }
+.plan-price sup { font-size:1.1rem; color:var(--gold-md); vertical-align:top; margin-top:.5rem; }
+.plan-price sub { font-size:.85rem; font-family:var(--sans); color:var(--fog); font-weight:300; }
+.plan-card.featured .plan-price sub { color:rgba(237,233,223,0.38); }
+
+.plan-period { font-size:0.66rem; color:var(--dust); margin-bottom:1.5rem; font-weight:300; }
+.plan-card.featured .plan-period { color:rgba(237,233,223,0.28); }
+
+.plan-desc { font-size:0.8rem; line-height:1.78; color:var(--fog); margin-bottom:2rem; padding-bottom:2rem; border-bottom:1px solid var(--rule); }
+.plan-card.featured .plan-desc { color:rgba(237,233,223,0.52); border-color:rgba(255,255,255,0.07); }
+
+.plan-feats { list-style:none; display:flex; flex-direction:column; gap:0.72rem; margin-bottom:2.4rem; flex:1; }
+.plan-feat { display:flex; align-items:flex-start; gap:0.65rem; font-size:0.78rem; color:var(--slate); line-height:1.5; }
+.plan-feat.off { color:var(--dust); text-decoration:line-through; }
+.plan-card.featured .plan-feat { color:rgba(237,233,223,0.72); }
+.plan-card.featured .plan-feat.off { color:rgba(237,233,223,0.2); }
+.pf-ck { flex-shrink:0; margin-top:.05rem; font-size:.82rem; }
+
+.plan-btn { display:block; width:100%; padding:.9rem; text-align:center; font-family:var(--sans); font-size:0.66rem; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; border:none; transition:all .3s var(--ease); }
+.pbtn-dk { background:var(--forest); color:var(--on-dark); }
+.pbtn-dk:hover { background:var(--gold); }
+.pbtn-gd { background:var(--gold); color:var(--bark); }
+.pbtn-gd:hover { background:var(--gold-lt); }
+.pbtn-ol { background:transparent; color:var(--fog); border:1px solid var(--rule-md); }
+.pbtn-ol:hover { color:var(--forest); border-color:var(--rule-str); }
+
+/* FAQ */
+.faq-wrap { margin-top:5rem; display:grid; grid-template-columns:1fr 2fr; gap:6rem; }
+.faq-left .section-body { margin-top:0.8rem; max-width:220px; }
+.faq-list { display:flex; flex-direction:column; }
+.faq-item { border-bottom:1px solid var(--rule); }
+.faq-q { padding:1.3rem 0; display:flex; justify-content:space-between; align-items:center; gap:1rem; transition:color .2s; }
+.faq-q:hover .faq-qt { color:var(--gold); }
+.faq-qt { font-size:0.84rem; font-weight:400; color:var(--forest); }
+.faq-icon { width:22px; height:22px; border:1px solid var(--rule-md); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.82rem; color:var(--gold); transition:all .3s; }
+.faq-item.open .faq-icon { background:var(--forest); color:var(--on-dark); transform:rotate(45deg); border-color:var(--forest); }
+.faq-a { max-height:0; overflow:hidden; transition:max-height .4s var(--ease); font-size:0.8rem; line-height:1.85; color:var(--fog); font-weight:300; padding:0; }
+.faq-item.open .faq-a { max-height:200px; padding-bottom:1.3rem; }
+
+/* Enterprise */
+.ent-wrap { margin-top:4rem; background:var(--cream); border:1px solid var(--rule); padding:3rem; display:grid; grid-template-columns:1fr auto; gap:3rem; align-items:center; }
+.ent-h { font-family:var(--serif); font-size:1.9rem; font-weight:300; color:var(--forest); margin-bottom:0.6rem; }
+.ent-h em { font-style:italic; color:var(--gold-md); }
+.ent-p { font-size:0.82rem; color:var(--fog); line-height:1.8; font-weight:300; max-width:480px; margin-bottom:1.2rem; }
+.ent-tags { display:flex; gap:1.5rem; flex-wrap:wrap; }
+.ent-tag { font-size:0.72rem; color:var(--slate); }
+
+/* CTA */
+.cta-section { padding:8rem var(--gutter); background:var(--cream); border-top:1px solid var(--rule); display:grid; grid-template-columns:1fr auto; gap:4rem; align-items:center; }
+.cta-rule { width:3rem; height:1px; background:var(--gold); margin-bottom:1.5rem; }
+.cta-h { font-family:var(--serif); font-size:clamp(2.2rem,3.8vw,4rem); font-weight:300; line-height:1.12; color:var(--forest); margin-bottom:0.8rem; }
+.cta-h em { font-style:italic; color:var(--gold-md); }
+.cta-p { font-size:0.85rem; color:var(--fog); font-weight:300; line-height:1.88; max-width:400px; }
+.cta-btns { display:flex; flex-direction:column; gap:0.8rem; min-width:180px; }
+
+/* RESPONSIVE */
+@media (max-width:1100px) {
+  .hero-inner { grid-template-columns:1fr; }
+  .hero-inner .sample-card { display:none; }
+}
+@media (max-width:900px) {
+  :root { --gutter: 1.5rem; }
+  .features-section, .assets-section, .pricing-section { padding:5rem var(--gutter); }
+  .feat-header { grid-template-columns:1fr; gap:1.5rem; }
+  .features-grid { grid-template-columns:1fr 1fr; }
+  .feat-tile:nth-child(3n) { border-right:1px solid var(--rule); }
+  .feat-tile:nth-child(2n) { border-right:none; }
+  .how-section { grid-template-columns:1fr; }
+  .how-left { border-right:none; border-bottom:1px solid var(--rule); padding:5rem var(--gutter); }
+  .how-right { padding:5rem var(--gutter); }
+  .assets-grid { grid-template-columns:repeat(2,1fr); }
+  .asset-tile:nth-child(4n) { border-right:1px solid var(--rule); }
+  .asset-tile:nth-child(2n) { border-right:none; }
+  .builder-wrap { grid-template-columns:1fr; }
+  .builder-left { border-right:none; border-bottom:1px solid var(--rule); padding:5rem var(--gutter); }
+  .builder-right { padding:4rem var(--gutter); }
+  .stats-band { grid-template-columns:repeat(2,1fr); }
+  .stat-cell:nth-child(2) { border-right:none; }
+  .testimonial-section { padding:6rem var(--gutter); }
+  .plans-row { grid-template-columns:1fr; }
+  .plan-card { border-right:none; border-bottom:1px solid var(--rule); }
+  .plan-card:last-child { border-bottom:none; }
+  .faq-wrap { grid-template-columns:1fr; gap:2rem; }
+  .ent-wrap { grid-template-columns:1fr; }
+  .cta-section { grid-template-columns:1fr; padding:5rem var(--gutter); }
+}
+@media (max-width:600px) {
+  .features-grid { grid-template-columns:1fr; }
+  .feat-tile:nth-child(3n), .feat-tile:nth-child(2n) { border-right:none; }
+  .assets-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav class="main-nav" id="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="assets.html">Assets</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="advisor.html">AI Advisor</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-kicker">
+        <span class="hero-kicker-line"></span>
+        Intelligent Wealth Architecture
+        <span class="hero-kicker-dot"></span>
+      </div>
+      <h1 class="hero-h1">
+        Your wealth,<br>
+        <em>structured</em><br>
+        to last.
+      </h1>
+      <p class="hero-sub">
+        Hierarchy analyses your capital across every meaningful asset class — land, equities, fixed income, gold, and beyond — and returns a complete, calibrated blueprint in under 60 seconds.
+      </p>
+      <div class="hero-actions">
+        <a href="#start" class="btn-primary" style="color:#EDE9DF!important;">Build My Portfolio</a>
+        <a href="how-it-works.html" class="btn-ghost">See How It Works</a>
+      </div>
+      <div class="hero-rule"></div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-val">12<sup>+</sup></div>
+          <div class="hero-meta-lbl">Asset classes</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-val">60<sup>s</sup></div>
+          <div class="hero-meta-lbl">To blueprint</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-val">0<sup>₹</sup></div>
+          <div class="hero-meta-lbl">To start</div>
+        </div>
+      </div>
+    </div>
+    <!-- Sample card -->
+    <div class="sample-card">
+      <div class="sc-label">Sample Blueprint</div>
+      <div class="sc-amount">₹1,00,00,000</div>
+      <div class="sc-sub">Balanced · 5-year horizon</div>
+      <div class="sc-bars-lbl">Recommended Allocation</div>
+      <div class="sc-bars">
+        <div class="sc-row"><div class="sc-name">Real Estate</div><div class="sc-track"><div class="sc-fill" style="width:28%;background:#96710A;"></div></div><div class="sc-pct">28%</div></div>
+        <div class="sc-row"><div class="sc-name">Mutual Funds</div><div class="sc-track"><div class="sc-fill" style="width:20%;background:#3A6E48;"></div></div><div class="sc-pct">20%</div></div>
+        <div class="sc-row"><div class="sc-name">Equities</div><div class="sc-track"><div class="sc-fill" style="width:18%;background:#2A4E72;"></div></div><div class="sc-pct">18%</div></div>
+        <div class="sc-row"><div class="sc-name">Fixed Deposits</div><div class="sc-track"><div class="sc-fill" style="width:14%;background:#5A3A7A;"></div></div><div class="sc-pct">14%</div></div>
+        <div class="sc-row"><div class="sc-name">Gold</div><div class="sc-track"><div class="sc-fill" style="width:10%;background:#C49A2A;"></div></div><div class="sc-pct">10%</div></div>
+        <div class="sc-row"><div class="sc-name">Bonds &amp; Other</div><div class="sc-track"><div class="sc-fill" style="width:10%;background:#7A3030;"></div></div><div class="sc-pct">10%</div></div>
+      </div>
+      <div class="sc-footer">
+        <div><div class="sc-rl">Projected Return</div><div class="sc-rv">+11.8% p.a.</div></div>
+        <div class="sc-badge">Sample · Balanced</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="marquee-word">Real Estate <em>/</em></span>
+    <span class="marquee-word">Equities <em>/</em></span>
+    <span class="marquee-word">Gold <em>/</em></span>
+    <span class="marquee-word">Fixed Deposits <em>/</em></span>
+    <span class="marquee-word">Mutual Funds <em>/</em></span>
+    <span class="marquee-word">Bonds <em>/</em></span>
+    <span class="marquee-word">International <em>/</em></span>
+    <span class="marquee-word">Alternatives <em>/</em></span>
+    <span class="marquee-word">Real Estate <em>/</em></span>
+    <span class="marquee-word">Equities <em>/</em></span>
+    <span class="marquee-word">Gold <em>/</em></span>
+    <span class="marquee-word">Fixed Deposits <em>/</em></span>
+    <span class="marquee-word">Mutual Funds <em>/</em></span>
+    <span class="marquee-word">Bonds <em>/</em></span>
+    <span class="marquee-word">International <em>/</em></span>
+    <span class="marquee-word">Alternatives <em>/</em></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stat-cell fade-up"><div class="stat-n">12<sup>+</sup></div><div class="stat-l">Asset Categories</div></div>
+  <div class="stat-cell fade-up"><div class="stat-n">60<sup>s</sup></div><div class="stat-l">To Your Blueprint</div></div>
+  <div class="stat-cell fade-up"><div class="stat-n">0<sup>₹</sup></div><div class="stat-l">Cost to Start</div></div>
+  <div class="stat-cell fade-up"><div class="stat-n">100<sup>%</sup></div><div class="stat-l">Private — No PAN</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="features-max">
+    <div class="feat-header">
+      <div>
+        <div class="eyebrow">Why Hierarchy</div>
+        <h2 class="section-title">Built differently.<br><em>Thinks differently.</em></h2>
+      </div>
+      <div class="feat-header-right">
+        <p class="section-body">Every other wealth tool in India covers your demat account. Hierarchy covers your entire financial life — land, gold, FDs, and everything between.</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-tile fade-up">
+        <div class="feat-num">01</div>
+        <div class="feat-name">Immovable Assets</div>
+        <div class="feat-desc">Unlike every other tool, we factor in real estate — land, residential, commercial — as a core allocation, not an afterthought.</div>
+      </div>
+      <div class="feat-tile fade-up">
+        <div class="feat-num">02</div>
+        <div class="feat-name">60-Second Blueprint</div>
+        <div class="feat-desc">Enter your corpus, horizon, and risk tolerance. Receive a complete, actionable allocation across 12 asset classes.</div>
+      </div>
+      <div class="feat-tile fade-up">
+        <div class="feat-num">03</div>
+        <div class="feat-name">India-Calibrated</div>
+        <div class="feat-desc">Indian tax laws, FEMA, SGBs, NRE/NRO structures, city-tier real estate data — all baked into every recommendation.</div>
+      </div>
+      <div class="feat-tile fade-up">
+        <div class="feat-num">04</div>
+        <div class="feat-name">12 Asset Classes</div>
+        <div class="feat-desc">Equities, MFs, FDs, bonds, gold, REITs, InvITs, international funds, P2P lending, land — one unified view.</div>
+      </div>
+      <div class="feat-tile fade-up">
+        <div class="feat-num">05</div>
+        <div class="feat-name">Absolute Privacy</div>
+        <div class="feat-desc">No bank accounts. No PAN. No Aadhaar. You give us a number and a horizon — we return a strategy.</div>
+      </div>
+      <div class="feat-tile fade-up">
+        <div class="feat-num">06</div>
+        <div class="feat-name">Living Portfolio</div>
+        <div class="feat-desc">Markets shift. Rebalancing alerts keep your allocation on the right path — every month, every year.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-left">
+    <div class="eyebrow">Process</div>
+    <h2 class="section-title">Three inputs.<br>One <em>complete</em><br>wealth map.</h2>
+    <p class="section-body" style="max-width:360px;">Our engine ingests your corpus, risk tolerance, and investment horizon — then architects a diversified portfolio spanning every meaningful asset class.</p>
+    <a href="how-it-works.html" class="btn-primary" style="margin-top:2.2rem;display:inline-flex;color:#EDE9DF!important;">View Full Process</a>
+  </div>
+  <div class="how-right">
+    <div class="step-item fade-up"><div class="step-n">01</div><div><div class="step-t">Enter your investable capital</div><div class="step-d">Input the exact corpus — ₹5 lakh to ₹500 crore. No minimums on our analysis.</div></div></div>
+    <div class="step-item fade-up"><div class="step-n">02</div><div><div class="step-t">Define risk &amp; time horizon</div><div class="step-d">Tell us how much volatility you can stomach and when you will need returns.</div></div></div>
+    <div class="step-item fade-up"><div class="step-n">03</div><div><div class="step-t">Receive your allocation blueprint</div><div class="step-d">A precise breakdown across all asset classes with exact rupee amounts.</div></div></div>
+    <div class="step-item fade-up"><div class="step-n">04</div><div><div class="step-t">Refine &amp; implement</div><div class="step-d">Adjust interactively and connect with vetted advisors to execute.</div></div></div>
+  </div>
+</div>
+
+<!-- ASSETS -->
+<div class="assets-section">
+  <div class="assets-max">
+    <div class="assets-header">
+      <div>
+        <div class="eyebrow">Coverage</div>
+        <h2 class="section-title" style="margin-bottom:0;">Every asset class.<br><em>Nothing overlooked.</em></h2>
+      </div>
+      <a href="assets.html" class="btn-ghost">Full Universe</a>
+    </div>
+    <div class="assets-grid">
+      <div class="asset-tile fade-up"><div class="asset-name">Real Estate</div><div class="asset-range">12 – 35%</div><div class="asset-desc">Residential, commercial, and land — immovable assets as inflation anchors.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Equities</div><div class="asset-range">5 – 38%</div><div class="asset-desc">Direct stocks calibrated to Nifty 50, mid-cap, and sectoral exposure.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Fixed Deposits</div><div class="asset-range">5 – 30%</div><div class="asset-desc">Laddered FDs across banks for predictable cash flow and capital safety.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Gold</div><div class="asset-range">5 – 20%</div><div class="asset-desc">SGBs, Gold ETFs, and physical gold as a crisis hedge and inflation store.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Bonds</div><div class="asset-range">3 – 15%</div><div class="asset-desc">Government securities and corporate bonds for steady low-risk yield.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Mutual Funds</div><div class="asset-range">10 – 25%</div><div class="asset-desc">ELSS, hybrid, and index funds for tax-optimised diversification.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">International</div><div class="asset-range">0 – 7%</div><div class="asset-desc">US equities and global ETFs to hedge rupee depreciation risk.</div></div>
+      <div class="asset-tile fade-up"><div class="asset-name">Alternatives</div><div class="asset-range">0 – 5%</div><div class="asset-desc">REITs, InvITs, P2P lending and structured credit products.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER -->
+<div class="builder-wrap" id="start">
+  <div class="builder-left">
+    <div class="eyebrow">Start Here</div>
+    <h2 class="section-title">Build your<br><em>personalised</em><br>blueprint.</h2>
+    <p class="section-body" style="max-width:380px;">Enter your capital and preferences. The Hierarchy algorithm calculates your optimal allocation across all 12 asset classes — calibrated precisely to you.</p>
+    <div class="widget-note">
+      <div class="widget-note-t">Completely free to start</div>
+      <div class="widget-note-b">No credit card. No PAN. No commitment. Create a free account and receive your full blueprint instantly.</div>
+    </div>
+  </div>
+  <div class="builder-right">
+    <div class="widget">
+      <label class="widget-label" for="corpus-input">Investable corpus</label>
+      <div class="corpus-wrap">
+        <span class="corpus-sym">₹</span>
+        <input type="text" class="corpus-input" id="corpus-input" placeholder="0" autocomplete="off" inputmode="numeric"/>
+      </div>
+      <label class="widget-label">Investment horizon</label>
+      <div class="horizon-btns">
+        <button class="horizon-btn" data-h="3 Years">3 Yrs</button>
+        <button class="horizon-btn active" data-h="5 Years">5 Yrs</button>
+        <button class="horizon-btn" data-h="10 Years">10 Yrs</button>
+        <button class="horizon-btn" data-h="15+ Years">15+ Yrs</button>
+      </div>
+      <label class="widget-label">Risk tolerance — <span id="risk-label-text" style="color:var(--gold-md);font-style:italic;">Balanced</span></label>
+      <input type="range" min="1" max="5" value="3" class="risk-slider" id="risk-slider" oninput="updateRiskLabel(this.value)"/>
+      <div class="risk-labels" style="margin-bottom:1.3rem;"><span>Conservative</span><span>Aggressive</span></div>
+      <label class="widget-label">Liquidity preference</label>
+      <div class="liquidity-row">
+        <button class="liq-btn" data-l="low">Low</button>
+        <button class="liq-btn active" data-l="medium">Medium</button>
+        <button class="liq-btn" data-l="high">High</button>
+      </div>
+      <button class="widget-btn" onclick="handleGenerate()">Generate My Blueprint</button>
+      <div style="text-align:center;margin-top:0.7rem;font-size:0.6rem;color:var(--dust);letter-spacing:0.08em;">Approx. 3 seconds — no PAN required</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial-section">
+  <div class="t-bg-quote">&ldquo;</div>
+  <div class="t-eyebrow">What clients say</div>
+  <p class="t-quote" id="t-quote">"For the first time, someone considered my agricultural land alongside my equity portfolio. The blueprint Hierarchy provided was the most comprehensive financial view I have ever seen."</p>
+  <div class="t-author" id="t-author">Rajan Mehta — Founder, Mehta Agro Industries</div>
+  <div class="t-dots">
+    <div class="t-dot active" onclick="switchT(0)"></div>
+    <div class="t-dot" onclick="switchT(1)"></div>
+    <div class="t-dot" onclick="switchT(2)"></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div>
+    <div class="cta-rule"></div>
+    <h2 class="cta-h">Wealth isn't built<br>in a single asset.<br><em>Architect yours.</em></h2>
+    <p class="cta-p">Move beyond simple portfolios into truly structured, diversified wealth — spanning every asset class that matters.</p>
+  </div>
+  <div class="cta-btns">
+    <a href="#start" class="btn-primary" style="justify-content:center;text-align:center;color:#EDE9DF!important;">Get Started Free</a>
+    <a href="about.html" class="btn-ghost" style="justify-content:center;text-align:center;">Learn About Us</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-wordmark">Hierarchy.</span>
+      <p class="footer-strapline">India's first AI-powered wealth architecture platform. 12 asset classes. 60 seconds. Zero PAN required.</p>
+      <p class="footer-sebi">SEBI Disclaimer: This platform provides educational information only and is not SEBI-registered investment advice. Consult a registered investment advisor before making financial decisions.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Product</span>
+      <ul class="footer-links">
+        <li><a href="how-it-works.html">How It Works</a></li>
+        <li><a href="assets.html">Asset Classes</a></li>
+        <li><a href="#start">Build Blueprint</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Resources</span>
+      <ul class="footer-links">
+        <li><a href="#">SGB Guide</a></li>
+        <li><a href="#">FD Laddering</a></li>
+        <li><a href="#">ELSS Tax Saving</a></li>
+        <li><a href="#">NRI Investing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Company</span>
+      <ul class="footer-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="about.html">Contact</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Hierarchy Wealth Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclosures</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div id="signup-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <div id="modal-step-signup" class="modal-step">
+      <div class="eyebrow" style="margin-bottom:.7rem;">One last step</div>
+      <div style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--forest);line-height:1.2;margin-bottom:.5rem;">Your blueprint is <em style="color:var(--gold-md);font-style:italic;">ready.</em></div>
+      <div style="font-size:.82rem;color:var(--fog);font-weight:300;line-height:1.78;margin-bottom:1.7rem;">Create a free account to unlock your full personalised allocation — no credit card, no commitment.</div>
+      <div style="display:flex;flex-direction:column;gap:.85rem;">
+        <div><label class="field-label" for="su-name">Full Name</label><input id="su-name" type="text" placeholder="Arjun Sharma" class="field-input"/></div>
+        <div><label class="field-label" for="su-email">Email Address</label><input id="su-email" type="email" placeholder="arjun@example.com" class="field-input"/></div>
+        <div><label class="field-label" for="su-phone">Phone Number</label><input id="su-phone" type="tel" placeholder="+91 98765 43210" class="field-input" inputmode="numeric"/></div>
+      </div>
+      <div id="su-error" style="display:none;margin-top:.75rem;font-size:.76rem;color:var(--rouge);font-weight:400;"></div>
+      <button onclick="handleSignup()" class="modal-btn-primary">Create My Account</button>
+      <div style="margin-top:.9rem;font-size:.64rem;color:var(--dust);text-align:center;">By signing up you agree to our <a href="#" style="color:var(--gold);text-decoration:none;">Privacy Policy</a>. We never share your data.</div>
+    </div>
+    <div id="modal-step-perms" class="modal-step" style="display:none;">
+      <div class="eyebrow" style="margin-bottom:.7rem;">Optional</div>
+      <div style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--forest);line-height:1.2;margin-bottom:.5rem;"><em style="color:var(--gold-md);font-style:italic;">Personalise</em> your experience.</div>
+      <div style="font-size:.82rem;color:var(--fog);font-weight:300;line-height:1.78;margin-bottom:1.5rem;">These are optional but help us refine your recommendations.</div>
+      <div onclick="requestPerm('location')" class="perm-row">
+        <span class="perm-icon">&#128205;</span>
+        <div class="perm-label"><strong>Location</strong><span>Personalise real estate picks to your city</span></div>
+        <div id="perm-location-status" class="perm-status">Allow</div>
+      </div>
+      <div onclick="requestPerm('notifications')" class="perm-row">
+        <span class="perm-icon">&#128276;</span>
+        <div class="perm-label"><strong>Notifications</strong><span>Get rebalancing alerts when markets shift</span></div>
+        <div id="perm-notifications-status" class="perm-status">Allow</div>
+      </div>
+      <div onclick="requestPerm('camera')" class="perm-row">
+        <span class="perm-icon">&#128247;</span>
+        <div class="perm-label"><strong>Camera</strong><span>Upload property documents for valuation</span></div>
+        <div id="perm-camera-status" class="perm-status">Allow</div>
+      </div>
+      <button onclick="finishOnboarding()" class="modal-btn-primary">View My Blueprint</button>
+      <button onclick="finishOnboarding()" class="modal-btn-skip">Skip for now</button>
+    </div>
+    <div id="modal-step-success" class="modal-step" style="display:none;text-align:center;">
+      <div style="font-family:var(--serif);font-size:2.5rem;color:var(--gold-md);margin-bottom:1rem;font-weight:300;">&#10022;</div>
+      <div style="font-family:var(--serif);font-size:1.9rem;font-weight:300;color:var(--forest);line-height:1.2;margin-bottom:.5rem;">Welcome to <em style="color:var(--gold-md);font-style:italic;">Hierarchy.</em></div>
+      <div style="font-size:.82rem;color:var(--fog);font-weight:300;line-height:1.8;margin-bottom:2rem;">Generating your blueprint now…</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/algorithm.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ── HERO CANVAS — refined particle field ──────────────────
+(function() {
+  var canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W, H, pts = [], mx = -500, my = -500;
+
+  function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', function() { resize(); build(); }, { passive:true });
+
+  var hero = document.querySelector('.hero');
+  if (hero) {
+    hero.addEventListener('mousemove', function(e) {
+      var r = canvas.getBoundingClientRect();
+      mx = e.clientX - r.left; my = e.clientY - r.top;
+    }, { passive:true });
+    hero.addEventListener('mouseleave', function() { mx = -500; my = -500; });
+  }
+
+  function Pt() {
+    this.x = Math.random() * W; this.y = Math.random() * H;
+    this.vx = (Math.random()-.5)*.28; this.vy = (Math.random()-.5)*.28;
+    this.r = Math.random()*1.6+.4; this.a = Math.random()*.28+.06;
+  }
+  Pt.prototype.tick = function() {
+    var dx = mx-this.x, dy = my-this.y, d = Math.sqrt(dx*dx+dy*dy);
+    if (d < 90) { var f=.0025*(90-d); this.vx-=dx*f; this.vy-=dy*f; }
+    this.vx*=.992; this.vy*=.992;
+    this.x+=this.vx; this.y+=this.vy;
+    if(this.x<-5) this.x=W+5; if(this.x>W+5) this.x=-5;
+    if(this.y<-5) this.y=H+5; if(this.y>H+5) this.y=-5;
+  };
+  Pt.prototype.draw = function() {
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(150,113,10,'+this.a+')'; ctx.fill();
+  };
+
+  function build() {
+    pts = [];
+    var n = Math.min(Math.floor(W*H/10000), 75);
+    for(var i=0;i<n;i++) pts.push(new Pt());
+  }
+  build();
+
+  var CONN = 100;
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    for(var a=0;a<pts.length;a++) for(var b=a+1;b<pts.length;b++) {
+      var dx=pts[a].x-pts[b].x, dy=pts[a].y-pts[b].y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<CONN) { ctx.beginPath(); ctx.moveTo(pts[a].x,pts[a].y); ctx.lineTo(pts[b].x,pts[b].y); ctx.strokeStyle='rgba(150,113,10,'+(0.08*(1-d/CONN))+')'; ctx.lineWidth=.7; ctx.stroke(); }
+    }
+    pts.forEach(function(p){p.tick();p.draw();});
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── TESTIMONIALS ──────────────────────────────────────────
+var TESTIMONIALS = [
+  { q:"For the first time, someone considered my agricultural land alongside my equity portfolio. The blueprint Hierarchy provided was the most comprehensive financial view I have ever seen.", a:"Rajan Mehta — Founder, Mehta Agro Industries" },
+  { q:"My savings were sitting idle across scattered FDs losing value to inflation. Hierarchy gave me a structured way to think about reallocation — and the clarity I needed to act.", a:"Priya Chandrasekaran — Senior Partner, Chandrasekaran & Associates" },
+  { q:"The algorithm doesn't just look at stocks and funds. It thought about land parcels in Tier-2 cities I hadn't considered. That perspective is genuinely rare.", a:"Arjun Kapoor — Managing Director, Kapoor Textiles Group" }
+];
+var tIdx = 0;
+function switchT(i) {
+  var q=document.getElementById('t-quote'), a=document.getElementById('t-author');
+  if(!q||!a) return;
+  q.style.opacity='0'; q.style.transform='translateY(6px)';
+  setTimeout(function(){
+    q.textContent='\u201C'+TESTIMONIALS[i].q+'\u201D';
+    a.textContent=TESTIMONIALS[i].a;
+    q.style.transition='opacity .5s,transform .5s'; q.style.opacity='1'; q.style.transform='none';
+  },320);
+  document.querySelectorAll('.t-dot').forEach(function(d,x){d.classList.toggle('active',x===i);});
+  tIdx=i;
+}
+setInterval(function(){ switchT((tIdx+1)%TESTIMONIALS.length); }, 6000);
+
+// ── BILLING TOGGLE ────────────────────────────────────────
+var isAnn = false;
+function toggleB() {
+  isAnn = !isAnn;
+  var t=document.getElementById('btoggle');
+  t.classList.toggle('on',isAnn);
+  t.setAttribute('aria-checked', isAnn?'true':'false');
+  document.getElementById('lbl-m').classList.toggle('on',!isAnn);
+  document.getElementById('lbl-a').classList.toggle('on',isAnn);
+  var pp=document.getElementById('pro-p'), pn=document.getElementById('pro-n');
+  var ep=document.getElementById('elite-p'), en=document.getElementById('elite-n');
+  if(isAnn){
+    if(pp)pp.innerHTML='<sup>₹</sup>3,499<sub>/yr</sub>';
+    if(pn)pn.textContent='Billed annually — save ₹2,489';
+    if(ep)ep.innerHTML='<sup>₹</sup>13,999<sub>/yr</sub>';
+    if(en)en.textContent='Billed annually — save ₹9,989';
+  } else {
+    if(pp)pp.innerHTML='<sup>₹</sup>499<sub>/mo</sub>';
+    if(pn)pn.textContent='Billed monthly — cancel anytime';
+    if(ep)ep.innerHTML='<sup>₹</sup>1,999<sub>/mo</sub>';
+    if(en)en.textContent='Billed monthly — cancel anytime';
+  }
+}
+
+// ── FAQ ───────────────────────────────────────────────────
+var FAQ_DATA = [
+  ['Is the free plan really free?','Yes, permanently. Your complete blueprint across all 12 asset classes is free — no time limit, no credit card, no PAN required.'],
+  ['What does Pro add over Starter?','Full 1–20 year projections, bear/base/bull scenarios, a tax savings calculator showing exact rupees saved, PDF download, rebalancing alerts, NRI mode, and portfolio tracking.'],
+  ['Can I cancel Pro anytime?','Yes. No questions asked, no lock-in. Cancel from your account settings — billing stops at end of your current period.'],
+  ['Who are the Elite advisors?','SEBI-registered investment advisors, experienced RE brokers, and bond dealers — all vetted by Hierarchy for track record and transparency.'],
+  ['Do you offer refunds?','If unsatisfied within 7 days of subscribing, we refund in full. Email hello@hierarchy.in — no questions asked.'],
+  ['Is this SEBI-registered investment advice?','No. Hierarchy provides educational information. It is not SEBI-registered advice. Elite advisor sessions are conducted by separately registered RIAs.']
+];
+var openFaq=-1;
+var fl=document.getElementById('faq-list');
+if(fl) {
+  fl.innerHTML=FAQ_DATA.map(function(f,i){
+    return '<div class="faq-item" id="faq-'+i+'">'+
+      '<div class="faq-q" onclick="toggleFaq('+i+')" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')toggleFaq('+i+')">'+
+        '<span class="faq-qt">'+f[0]+'</span>'+
+        '<div class="faq-icon">+</div>'+
+      '</div>'+
+      '<div class="faq-a" id="faq-a-'+i+'">'+f[1]+'</div>'+
+    '</div>';
+  }).join('');
+}
+function toggleFaq(i) {
+  var was=openFaq===i;
+  if(openFaq>=0){
+    var oi=document.getElementById('faq-'+openFaq), oa=document.getElementById('faq-a-'+openFaq);
+    if(oi)oi.classList.remove('open');
+    if(oa){oa.style.maxHeight='0';oa.style.paddingBottom='0';}
+  }
+  if(!was){
+    openFaq=i;
+    var ni=document.getElementById('faq-'+i), na=document.getElementById('faq-a-'+i);
+    if(ni)ni.classList.add('open');
+    if(na){na.style.maxHeight='200px';na.style.paddingBottom='1.3rem';}
+  } else openFaq=-1;
+}
+
+// ── GENERATE ──────────────────────────────────────────────
+function handleGenerate() {
+  var raw=((document.getElementById('corpus-input')||{}).value||'').replace(/[^0-9]/g,'');
+  var corpus=parseInt(raw,10);
+  if(!corpus||corpus<10000){ alert('Please enter a valid investment amount (minimum \u20B910,000).'); return; }
+  var hb=document.querySelector('.horizon-btn.active');
+  var lb=document.querySelector('.liq-btn.active');
+  openSignupModal({ corpus:raw, horizon:hb?hb.dataset.h:'5 Years', risk:parseInt((document.getElementById('risk-slider')||{}).value||'3',10), liquidity:lb?lb.dataset.l:'medium' });
+}
+function onSignupComplete(r){ window.location.href='blueprint.html?id='+r.id; }
+</script>
+
+<!-- Floating AI Advisor Button -->
+<a href="advisor.html" id="advisor-float" style="
+  position:fixed; bottom:2rem; right:2rem; z-index:700;
+  width:56px; height:56px; border-radius:50%;
+  background:var(--forest); border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 24px rgba(24,28,16,0.18);
+  transition:all 0.3s; cursor:none;
+  text-decoration:none;
+" onmouseover="this.style.background='var(--gold)';this.style.transform='scale(1.08)'" 
+   onmouseout="this.style.background='var(--forest)';this.style.transform='scale(1)'">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="12" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="15" cy="10" r="1" fill="#C49A2A"/>
+  </svg>
+  <div style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#3A6E48;border:2px solid var(--parchment);animation:breathe 2s ease-in-out infinite;"></div>
+</a>
+
+<script>
+function toggleAccountMenu() {
+  var m = document.getElementById('account-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+function webLogout() {
+  sessionStorage.removeItem('h_web_session');
+  window.location.href = 'login.html';
+}
+// Show user info in nav
+(function() {
+  try {
+    var u = JSON.parse(sessionStorage.getItem('h_web_session'));
+    if (u) {
+      var btn = document.getElementById('nav-account');
+      if (btn) btn.textContent = u.name ? u.name.split(' ')[0] : 'Account';
+      var nm = document.getElementById('acc-name');
+      if (nm) nm.textContent = u.name || '';
+      var em = document.getElementById('acc-email');
+      if (em) em.textContent = u.email || '';
+    }
+  } catch(e) {}
+  // Close menu on outside click
+  document.addEventListener('click', function(e) {
+    var menu = document.getElementById('account-menu');
+    var btn = document.getElementById('nav-account');
+    if (menu && btn && !menu.contains(e.target) && e.target !== btn) menu.style.display = 'none';
+  });
+})();
+</script>
+
+<!-- LOGIN POPUP (only on index, uncancellable) -->
+<div id="login-overlay" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,17,9,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:1rem;">
+<div style="background:#F7F4EE;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;position:relative;">
+  <!-- Gold corner accents -->
+  <div style="position:absolute;top:0;left:0;width:1.2rem;height:1.2rem;border-top:1.5px solid #B8900C;border-left:1.5px solid #B8900C;pointer-events:none"></div>
+  <div style="position:absolute;bottom:0;right:0;width:1.2rem;height:1.2rem;border-bottom:1.5px solid #B8900C;border-right:1.5px solid #B8900C;pointer-events:none"></div>
+
+  <div style="padding:2rem 1.8rem 2.2rem;">
+    <div style="font-family:'Cormorant',serif;font-size:1.8rem;font-weight:300;color:#161A0F;margin-bottom:.15rem;">Hierarchy<span style="color:#B8900C;">.</span></div>
+    <div style="font-size:.52rem;letter-spacing:.24em;text-transform:uppercase;color:#A5A696;margin-bottom:1.6rem;">Wealth Intelligence Platform</div>
+
+    <!-- Tab toggle: Sign In / Sign Up -->
+    <div id="auth-tabs" style="display:flex;border:1.5px solid rgba(22,26,15,.13);margin-bottom:1.2rem;">
+      <button type="button" onclick="switchAuthTab('signin')" id="tab-signin" style="flex:1;padding:.55rem;background:#161A0F;border:none;font-family:'Jost',sans-serif;font-size:.6rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#E8E4D8;cursor:pointer;transition:all .15s;">Sign In</button>
+      <button type="button" onclick="switchAuthTab('signup')" id="tab-signup" style="flex:1;padding:.55rem;background:transparent;border:none;font-family:'Jost',sans-serif;font-size:.6rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#787969;cursor:pointer;transition:all .15s;">Sign Up</button>
+    </div>
+
+    <!-- SIGN IN FORM (returning user) -->
+    <div id="form-signin">
+      <div style="font-family:'Cormorant',serif;font-size:1.4rem;font-weight:300;color:#161A0F;line-height:1.2;margin-bottom:.25rem;">Welcome<br><em style="color:#B8900C;font-style:italic;">back.</em></div>
+      <div style="font-size:.65rem;color:#787969;font-weight:300;margin-bottom:1rem;">Enter the email or phone you used during signup.</div>
+
+      <div style="display:flex;border:1.5px solid rgba(22,26,15,.13);margin-bottom:.7rem;">
+        <button type="button" onclick="siToggle('email')" id="si-email-tab" style="flex:1;padding:.45rem;background:#161A0F;border:none;font-family:'Jost',sans-serif;font-size:.56rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#E8E4D8;cursor:pointer">Email</button>
+        <button type="button" onclick="siToggle('phone')" id="si-phone-tab" style="flex:1;padding:.45rem;background:transparent;border:none;font-family:'Jost',sans-serif;font-size:.56rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#787969;cursor:pointer">Phone</button>
+      </div>
+      <div id="si-email-field" style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Email</div>
+        <input type="email" id="si-email" placeholder="your@email.com" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')document.getElementById('si-pw').focus()"/>
+      </div>
+      <div id="si-phone-field" style="display:none;margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Phone</div>
+        <div style="display:flex;gap:.3rem;">
+          <input type="text" value="+91" readonly style="width:52px;text-align:center;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#787969;font-family:'Jost',sans-serif;font-size:.88rem;padding:.7rem .4rem;"/>
+          <input type="tel" id="si-phone" placeholder="98765 43210" style="flex:1;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')document.getElementById('si-pw').focus()"/>
+        </div>
+      </div>
+      <div style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Password</div>
+        <input type="password" id="si-pw" placeholder="Your password" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')doSignIn()"/>
+      </div>
+      <div id="si-err" style="font-size:.62rem;color:#aa2222;min-height:.9rem;margin-bottom:.3rem;"></div>
+      <button type="button" onclick="doSignIn()" style="width:100%;padding:.82rem;background:#161A0F;color:#E8E4D8;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;">Sign In &rarr;</button>
+    </div>
+
+    <!-- SIGN UP FORM (new user) -->
+    <div id="form-signup" style="display:none;">
+      <div style="font-family:'Cormorant',serif;font-size:1.4rem;font-weight:300;color:#161A0F;line-height:1.2;margin-bottom:.25rem;">Create your<br><em style="color:#B8900C;font-style:italic;">account.</em></div>
+      <div style="font-size:.65rem;color:#787969;font-weight:300;margin-bottom:1rem;">Same account works on web and app.</div>
+
+      <button type="button" onclick="popupGoogleSignIn()" style="display:flex;align-items:center;gap:.65rem;width:100%;padding:.75rem .9rem;border:1.5px solid rgba(22,26,15,.13);background:#FDFCFA;font-family:'Jost',sans-serif;font-size:.72rem;font-weight:500;color:#161A0F;cursor:pointer;margin-bottom:.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <div style="display:flex;align-items:center;gap:.5rem;color:#A5A696;font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;margin:.7rem 0;"><span style="flex:1;height:1px;background:rgba(22,26,15,.08)"></span>or<span style="flex:1;height:1px;background:rgba(22,26,15,.08)"></span></div>
+
+      <div style="display:flex;border:1.5px solid rgba(22,26,15,.13);margin-bottom:.7rem;">
+        <button type="button" onclick="suToggle('email')" id="su-email-tab" style="flex:1;padding:.45rem;background:#161A0F;border:none;font-family:'Jost',sans-serif;font-size:.56rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#E8E4D8;cursor:pointer">Email</button>
+        <button type="button" onclick="suToggle('phone')" id="su-phone-tab" style="flex:1;padding:.45rem;background:transparent;border:none;font-family:'Jost',sans-serif;font-size:.56rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#787969;cursor:pointer">Phone</button>
+      </div>
+      <div id="su-email-field" style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Email</div>
+        <input type="email" id="su-email" placeholder="your@email.com" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')document.getElementById('su-name').focus()"/>
+      </div>
+      <div id="su-phone-field" style="display:none;margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Phone</div>
+        <div style="display:flex;gap:.3rem;">
+          <input type="text" value="+91" readonly style="width:52px;text-align:center;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#787969;font-family:'Jost',sans-serif;font-size:.88rem;padding:.7rem .4rem;"/>
+          <input type="tel" id="su-phone" placeholder="98765 43210" style="flex:1;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')document.getElementById('su-name').focus()"/>
+        </div>
+      </div>
+      <div style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Name</div>
+        <input type="text" id="su-name" placeholder="Your full name" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')doSignUp()"/>
+      </div>
+      <div id="su-err" style="font-size:.62rem;color:#aa2222;min-height:.9rem;margin-bottom:.3rem;"></div>
+      <button type="button" onclick="doSignUp()" id="su-btn" style="width:100%;padding:.82rem;background:#161A0F;color:#E8E4D8;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;">Continue &rarr;</button>
+    </div>
+
+    <!-- VERIFY OTP -->
+    <div id="form-verify" style="display:none;">
+      <div style="font-family:'Cormorant',serif;font-size:1.4rem;font-weight:300;color:#161A0F;line-height:1.2;margin-bottom:.25rem;">Verify your<br><em style="color:#B8900C;font-style:italic;">identity.</em></div>
+      <div id="verify-msg2" style="font-size:.65rem;color:#787969;font-weight:300;margin-bottom:1rem;"></div>
+      <div style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">6-Digit Code</div>
+        <input type="text" id="pop-code" maxlength="6" placeholder="000000" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:1.1rem;font-weight:500;padding:.7rem .85rem;outline:none;text-align:center;letter-spacing:.3em;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')doVerify()"/>
+      </div>
+      <div id="ver-err" style="font-size:.62rem;color:#aa2222;min-height:.9rem;margin-bottom:.3rem;"></div>
+      <button type="button" onclick="doVerify()" style="width:100%;padding:.82rem;background:#161A0F;color:#E8E4D8;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;">Verify &rarr;</button>
+      <button type="button" onclick="doResend()" style="background:none;border:none;font-family:'Jost',sans-serif;font-size:.6rem;color:#8A6608;cursor:pointer;text-decoration:underline;margin-top:.5rem;">Resend code</button>
+    </div>
+
+    <!-- SET PASSWORD -->
+    <div id="form-setpw" style="display:none;">
+      <div style="font-family:'Cormorant',serif;font-size:1.4rem;font-weight:300;color:#161A0F;line-height:1.2;margin-bottom:.25rem;">Set your<br><em style="color:#B8900C;font-style:italic;">password.</em></div>
+      <div style="font-size:.65rem;color:#787969;font-weight:300;margin-bottom:1rem;">This password works on both the website and the app.</div>
+      <div style="margin-bottom:.3rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Password</div>
+        <input type="password" id="pop-pw1" placeholder="Min 8 characters" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" oninput="popPwStrength()" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')document.getElementById('pop-pw2').focus()"/>
+      </div>
+      <div style="height:3px;background:#E2DDD4;margin-bottom:.15rem;"><div id="pop-pw-bar" style="height:100%;width:0;transition:width .3s,background .3s;"></div></div>
+      <div id="pop-pw-lbl" style="font-size:.5rem;color:#A5A696;margin-bottom:.5rem;"></div>
+      <div style="margin-bottom:.55rem;">
+        <div style="font-size:.5rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.2rem;">Confirm</div>
+        <input type="password" id="pop-pw2" placeholder="Repeat password" style="width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.7rem .85rem;outline:none;" onfocus="this.style.borderColor='#B8900C'" onblur="this.style.borderColor='rgba(22,26,15,.13)'" onkeydown="if(event.key==='Enter')doSetPw()"/>
+      </div>
+      <div id="pw-err2" style="font-size:.62rem;color:#aa2222;min-height:.9rem;margin-bottom:.3rem;"></div>
+      <button type="button" onclick="doSetPw()" style="width:100%;padding:.82rem;background:#161A0F;color:#E8E4D8;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;">Complete Registration &rarr;</button>
+    </div>
+
+    <div style="font-size:.52rem;color:#A5A696;text-align:center;margin-top:1rem;line-height:1.65;">By continuing you agree to our Terms and Privacy Policy.</div>
+  </div>
+</div>
+</div>
+<!-- Loader -->
+<div id="pop-loader" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(247,244,238,.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;gap:.5rem;">
+  <div style="width:24px;height:24px;border:1.5px solid rgba(138,102,8,.18);border-top-color:#B8900C;border-radius:50%;animation:popSpin 1s linear infinite;"></div>
+  <div id="pop-loader-txt" style="font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:#787969;font-family:'Jost',sans-serif;"></div>
+</div>
+<style>@keyframes popSpin{to{transform:rotate(360deg)}}</style>
+
+<script>
+var POP_API = 'http://localhost:3001';
+var POP_KEY = 'h_web_session';
+var popEmail = '', popName = '', popPhone = '', popProvider = 'email', suMode = 'email', siMode = 'email';
+var GCID = '872290636399-mpinoda8q9mbcco64h4rq6ht7d0i02m0.apps.googleusercontent.com';
+
+// Check session on load
+(function() {
+  var s = sessionStorage.getItem(POP_KEY);
+  if (!s) {
+    var ov = document.getElementById('login-overlay');
+    if (ov) ov.style.display = 'flex';
+  }
+})();
+
+function popShow(id) { ['form-signin','form-signup','form-verify','form-setpw'].forEach(function(f){document.getElementById(f).style.display=f===id?'':'none';}); }
+function switchAuthTab(tab) {
+  document.getElementById('tab-signin').style.background = tab==='signin'?'#161A0F':'transparent';
+  document.getElementById('tab-signin').style.color = tab==='signin'?'#E8E4D8':'#787969';
+  document.getElementById('tab-signup').style.background = tab==='signup'?'#161A0F':'transparent';
+  document.getElementById('tab-signup').style.color = tab==='signup'?'#E8E4D8':'#787969';
+  popShow(tab==='signin'?'form-signin':'form-signup');
+}
+function siToggle(m) { siMode=m; document.getElementById('si-email-tab').style.background=m==='email'?'#161A0F':'transparent'; document.getElementById('si-email-tab').style.color=m==='email'?'#E8E4D8':'#787969'; document.getElementById('si-phone-tab').style.background=m==='phone'?'#161A0F':'transparent'; document.getElementById('si-phone-tab').style.color=m==='phone'?'#E8E4D8':'#787969'; document.getElementById('si-email-field').style.display=m==='email'?'':'none'; document.getElementById('si-phone-field').style.display=m==='phone'?'':'none'; }
+function suToggle(m) { suMode=m; document.getElementById('su-email-tab').style.background=m==='email'?'#161A0F':'transparent'; document.getElementById('su-email-tab').style.color=m==='email'?'#E8E4D8':'#787969'; document.getElementById('su-phone-tab').style.background=m==='phone'?'#161A0F':'transparent'; document.getElementById('su-phone-tab').style.color=m==='phone'?'#E8E4D8':'#787969'; document.getElementById('su-email-field').style.display=m==='email'?'':'none'; document.getElementById('su-phone-field').style.display=m==='phone'?'':'none'; }
+function popLoader(t){document.getElementById('pop-loader').style.display='flex';document.getElementById('pop-loader-txt').textContent=t||'';}
+function popLoaderHide(){document.getElementById('pop-loader').style.display='none';}
+function popDone(user){sessionStorage.setItem(POP_KEY,JSON.stringify(user));document.getElementById('login-overlay').style.display='none';popLoaderHide();var b=document.getElementById('nav-account');if(b)b.textContent=user.name?user.name.split(' ')[0]:'Account';var n=document.getElementById('acc-name');if(n)n.textContent=user.name||'';var e=document.getElementById('acc-email');if(e)e.textContent=user.email||'';}
+
+// SIGN IN
+async function doSignIn() {
+  var pw=document.getElementById('si-pw').value, err=document.getElementById('si-err'); err.textContent='';
+  if(!pw){err.textContent='Enter password.';return;}
+  var url,body;
+  if(siMode==='phone'){var ph=(document.getElementById('si-phone').value||'').replace(/[^0-9]/g,'');if(ph.length!==10){err.textContent='Enter 10-digit number.';return;}url=POP_API+'/auth/phone/login';body={phone:'+91'+ph,password:pw,platform:'web'};}
+  else{var em=(document.getElementById('si-email').value||'').trim().toLowerCase();if(!em||!em.includes('@')){err.textContent='Enter valid email.';return;}url=POP_API+'/auth/login';body={email:em,password:pw,platform:'web'};}
+  popLoader('Signing in...');
+  try{var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var d=await r.json();if(!r.ok){popLoaderHide();err.textContent=d.error||'Failed.';return;}popDone({name:d.user.name,email:d.user.email,avatar:d.user.avatar,provider:d.user.provider});}catch(e){popLoaderHide();err.textContent='Server not reachable.';}
+}
+
+// SIGN UP
+async function doSignUp() {
+  var name=(document.getElementById('su-name').value||'').trim(),err=document.getElementById('su-err');err.textContent='';
+  if(!name){err.textContent='Enter your name.';return;}
+  popName=name;
+  if(suMode==='phone'){var ph=(document.getElementById('su-phone').value||'').replace(/[^0-9]/g,'');if(ph.length!==10){err.textContent='Enter 10-digit number.';return;}popPhone='+91'+ph;popProvider='phone';popLoader('Sending OTP...');try{var r=await fetch(POP_API+'/auth/phone/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:popPhone,name:name,platform:'web'})});var d=await r.json();popLoaderHide();if(!r.ok){err.textContent=d.error||'Failed.';return;}if(d.action==='login'){switchAuthTab('signin');siToggle('phone');document.getElementById('si-phone').value=ph;return;}document.getElementById('verify-msg2').textContent='We sent a 6-digit OTP to '+popPhone+' via SMS.';popShow('form-verify');}catch(e){popLoaderHide();err.textContent='Server not reachable.';}return;}
+  var em=(document.getElementById('su-email').value||'').trim().toLowerCase();if(!em||!em.includes('@')){err.textContent='Enter valid email.';return;}popEmail=em;popProvider='email';popLoader('Sending code...');
+  try{var r=await fetch(POP_API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:em,platform:'web'})});var d=await r.json();popLoaderHide();if(!r.ok){err.textContent=d.error||'Failed.';return;}if(d.action==='login'){switchAuthTab('signin');document.getElementById('si-email').value=em;return;}document.getElementById('verify-msg2').textContent='We sent a 6-digit code to '+em+'. Check your inbox.';document.getElementById('pop-code').value='';popShow('form-verify');}catch(e){popLoaderHide();err.textContent='Server not reachable.';}
+}
+
+// VERIFY
+async function doVerify() {
+  var code=(document.getElementById('pop-code').value||'').trim(),err=document.getElementById('ver-err');err.textContent='';
+  if(code.length!==6){err.textContent='Enter the 6-digit code.';return;}
+  popLoader('Verifying...');
+  try{var url,body;if(popProvider==='phone'){url=POP_API+'/auth/phone/verify-otp';body={phone:popPhone,otp:code};}else{url=POP_API+'/auth/verify';body={email:popEmail,code:code};}var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var d=await r.json();popLoaderHide();if(!r.ok){err.textContent=d.error||'Failed.';return;}popShow('form-setpw');}catch(e){popLoaderHide();err.textContent='Connection error.';}
+}
+async function doResend(){popLoader('Resending...');try{if(popProvider==='phone')await fetch(POP_API+'/auth/phone/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:popPhone,name:popName,platform:'web'})});else await fetch(POP_API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:popName,email:popEmail,platform:'web'})});popLoaderHide();document.getElementById('pop-code').value='';}catch(e){popLoaderHide();}}
+
+// SET PASSWORD
+function popPwStrength(){var pw=document.getElementById('pop-pw1').value,bar=document.getElementById('pop-pw-bar'),lbl=document.getElementById('pop-pw-lbl'),s=0;if(pw.length>=8)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;var c=['#aa2222','#B8900C','#B8900C','#2F6040'],l=['Too short','Fair','Good','Strong'];bar.style.width=(s*25)+'%';bar.style.background=c[s-1]||'#E2DDD4';lbl.textContent=pw.length?(l[s-1]||''):'';lbl.style.color=c[s-1]||'#A5A696';}
+async function doSetPw(){var p1=document.getElementById('pop-pw1').value,p2=document.getElementById('pop-pw2').value,err=document.getElementById('pw-err2');err.textContent='';if(p1.length<8){err.textContent='Min 8 characters.';return;}if(p1!==p2){err.textContent='Passwords do not match.';return;}popLoader('Creating account...');try{var url=popProvider==='phone'?POP_API+'/auth/phone/set-password':POP_API+'/auth/set-password';var body=popProvider==='phone'?{phone:popPhone,password:p1,platform:'web'}:{email:popEmail,password:p1,platform:'web'};var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var d=await r.json();if(!r.ok){popLoaderHide();err.textContent=d.error||'Failed.';return;}popDone({name:d.user.name,email:d.user.email,avatar:d.user.avatar,provider:'email'});}catch(e){popLoaderHide();err.textContent='Connection error.';}}
+
+// GOOGLE
+function popupGoogleSignIn(){popLoader('Connecting to Google...');var redirect=window.location.origin+'/';var p=new URLSearchParams({client_id:GCID,redirect_uri:redirect,response_type:'token',scope:'openid email profile',prompt:'select_account'});var url='https://accounts.google.com/o/oauth2/v2/auth?'+p;var w=window.open(url,'g',"width=520,height=620");if(!w){window.location.href=url;return;}var t=setInterval(function(){try{if(w.location.href.includes('access_token')){var h=new URLSearchParams(w.location.hash.slice(1));var tk=h.get('access_token');w.close();clearInterval(t);if(tk)popFetchGoogle(tk);else popLoaderHide();}else if(w.closed){clearInterval(t);popLoaderHide();}}catch(e){}},250);}
+async function popFetchGoogle(tk){try{var r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tk}});var d=await r.json();if(!d.email)throw 0;await fetch(POP_API+'/auth/oauth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.name,email:d.email,provider:'google',avatar:(d.name||d.email)[0].toUpperCase(),platform:'web'})});popDone({name:d.name||d.email.split('@')[0],email:d.email,avatar:(d.name||d.email)[0].toUpperCase(),provider:'google'});}catch(e){popLoaderHide();alert('Google sign-in failed.');}}
+</script>
+
+</body>
+</html>

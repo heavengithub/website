@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Asset Classes — Hierarchy</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.page-hero{min-height:50vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 5rem 5rem;position:relative;overflow:hidden;border-bottom:1px solid var(--rule);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(to bottom,transparent,black 40%);}
+.page-title{font-family:var(--serif);font-size:clamp(3rem,6vw,6rem);font-weight:300;line-height:1.05;color:var(--text-primary);position:relative;z-index:2;max-width:700px;}
+.page-title em{font-style:italic;color:var(--gold-md);}
+.breadcrumb{font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dust);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.6rem;position:relative;z-index:2;}
+.breadcrumb a{color:var(--gold-md);text-decoration:none;}
+
+/* asset cards grid */
+.assets-main{padding:6rem 5rem;display:flex;flex-direction:column;gap:1px;background:var(--rule);}
+.asset-card{background:var(--parchment);display:grid;grid-template-columns:280px 1fr auto;gap:0;align-items:stretch;}
+.asset-card:hover .ac-left{background:rgba(201,168,76,0.03);}
+.ac-left{padding:3rem;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:space-between;transition:background 0.3s;}
+.ac-icon-wrap{font-size:2.5rem;margin-bottom:1.5rem;}
+.ac-class-name{font-family:var(--serif);font-size:1.8rem;font-weight:300;color:var(--text-primary);margin-bottom:0.3rem;}
+.ac-tag{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-md);}
+.ac-mid{padding:3rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--rule);}
+.ac-desc{font-size:0.88rem;line-height:1.9;color:var(--fog);font-weight:300;margin-bottom:1.5rem;}
+.ac-instruments{display:flex;flex-direction:column;gap:0.4rem;}
+.ac-instrument{font-size:0.76rem;color:var(--slate);display:flex;align-items:center;gap:0.5rem;}
+.ac-instrument::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--gold-md);flex-shrink:0;}
+.ac-right{padding:3rem 2.5rem;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;min-width:200px;gap:1.5rem;}
+.ac-range-wrap{}
+.ac-range-label{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dust);margin-bottom:0.2rem;text-align:right;}
+.ac-range-val{font-family:var(--serif);font-size:1.8rem;font-weight:300;color:var(--gold-lt);text-align:right;}
+.ac-risk-badge{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.28rem 0.7rem;border:1px solid var(--rule);text-align:center;}
+.risk-low{border-color:rgba(122,184,122,0.3);color:#7AB87A;}
+.risk-med{border-color:rgba(201,168,76,0.3);color:var(--gold-md);}
+.risk-high{border-color:rgba(214,107,107,0.3);color:#D68B8B;}
+
+/* comparison table */
+.compare-section{padding:6rem 5rem;background:var(--cream);border-top:1px solid var(--rule);}
+table{width:100%;border-collapse:collapse;margin-top:3rem;}
+th{font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-md);padding:1rem 1.2rem;text-align:left;border-bottom:1px solid var(--rule);font-weight:400;}
+td{padding:1rem 1.2rem;font-size:0.82rem;color:var(--fog);font-weight:300;border-bottom:1px solid rgba(201,168,76,0.05);vertical-align:middle;}
+tr:hover td{background:rgba(201,168,76,0.02);color:var(--slate);}
+td:first-child{font-weight:500;color:var(--slate);}
+.tag-pill{display:inline-block;font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.2rem 0.55rem;border-radius:2px;}
+.tag-green{background:rgba(122,184,122,0.12);color:#7AB87A;}
+.tag-gold{background:rgba(201,168,76,0.1);color:var(--gold-md);}
+.tag-red{background:rgba(214,139,139,0.12);color:#D68B8B;}
+
+@media(max-width:900px){
+  .page-hero{padding:0 2rem 4rem;}
+  .assets-main{padding:4rem 0;gap:0;}
+  .asset-card{grid-template-columns:1fr;}
+  .ac-left{border-right:none;border-bottom:1px solid var(--rule);}
+  .ac-mid{border-right:none;border-bottom:1px solid var(--rule);}
+  .ac-right{align-items:flex-start;padding:2rem;}
+  .compare-section{padding:4rem 2rem;overflow-x:auto;}
+  table{min-width:600px;}
+}
+</style>
+
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<nav class="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="assets.html" class="active">Asset Classes</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="advisor.html">AI Advisor</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-grid"></div>
+  <div class="breadcrumb"><a href="index.html">Hierarchy</a> <span style="color:rgba(255,255,255,0.15);">/</span> Asset Classes</div>
+  <h1 class="page-title">Every asset class.<br><em>Nothing overlooked.</em></h1>
+  <p style="margin-top:1.5rem;font-size:1rem;line-height:1.85;color:var(--fog);max-width:520px;font-weight:300;position:relative;z-index:2;">From agricultural land to sovereign gold bonds — 12 categories, all included in your blueprint.</p>
+</div>
+
+<div class="assets-main">
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Real Estate</div><div class="ac-tag">Immovable Asset</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">The cornerstone of Indian wealth — residential plots, agricultural land, commercial spaces, and emerging asset formats like REITs. Hierarchy is one of the few tools that integrates direct real estate into a quantified portfolio allocation, complete with Tier-1, 2, and 3 city guidance.</div><div class="ac-instruments"><div class="ac-instrument">Residential plots (Tier-2 cities)</div><div class="ac-instrument">Commercial office space</div><div class="ac-instrument">Agricultural / NA land</div><div class="ac-instrument">REITs (listed, liquid format)</div><div class="ac-instrument">Fractional ownership platforms</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">15 – 35%</div></div><div class="ac-risk-badge risk-med">Medium Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Equities</div><div class="ac-tag">Movable Asset · High Growth</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">Direct stocks and equity-oriented investments calibrated to your risk profile. From Nifty 50 index exposure for conservatives to mid-cap and small-cap baskets for aggressive investors — we size your equity allocation precisely.</div><div class="ac-instruments"><div class="ac-instrument">Nifty 50 Index Funds</div><div class="ac-instrument">Mid-cap & Small-cap baskets</div><div class="ac-instrument">Sectoral / Thematic ETFs</div><div class="ac-instrument">Direct large-cap blue chips</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">10 – 40%</div></div><div class="ac-risk-badge risk-high">High Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Gold</div><div class="ac-tag">Inflation Hedge</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">Gold remains the bedrock of Indian wealth preservation. Hierarchy recommends across its formats — from the interest-bearing Sovereign Gold Bonds that most investors overlook, to liquid ETFs and physical gold for traditional families.</div><div class="ac-instruments"><div class="ac-instrument">Sovereign Gold Bonds (2.5% interest + price)</div><div class="ac-instrument">Gold ETFs (Nippon, SBI Gold BeES)</div><div class="ac-instrument">Physical gold / jewellery</div><div class="ac-instrument">Digital gold</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">5 – 15%</div></div><div class="ac-risk-badge risk-low">Low Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Fixed Deposits</div><div class="ac-tag">Capital Safety</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">FDs remain the most trusted instrument in India. We recommend a laddering strategy — splitting across 1Y, 3Y, and 5Y tenures and across 2–3 banks — to optimise rates while maintaining liquidity at regular intervals.</div><div class="ac-instruments"><div class="ac-instrument">Laddered FDs — SBI, HDFC, ICICI</div><div class="ac-instrument">Small finance bank FDs (higher rates)</div><div class="ac-instrument">Corporate FDs (selective AAA only)</div><div class="ac-instrument">RBI Floating Rate Savings Bonds</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">5 – 25%</div></div><div class="ac-risk-badge risk-low">Low Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Bonds</div><div class="ac-tag">Fixed Income</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">From government securities with sovereign backing to tax-free infrastructure bonds — fixed income instruments provide predictable yield and act as counterweights to equity volatility.</div><div class="ac-instruments"><div class="ac-instrument">Government Securities (G-Secs)</div><div class="ac-instrument">NHAI / IRFC Tax-free Bonds</div><div class="ac-instrument">AAA Corporate Bonds</div><div class="ac-instrument">RBI 7.75% Savings Bonds</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">5 – 20%</div></div><div class="ac-risk-badge risk-low">Low Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Mutual Funds</div><div class="ac-tag">Managed Diversification</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">ELSS for tax saving, hybrid funds for balance, and debt funds for stability — MFs offer professionally managed exposure across risk bands. We recommend by fund category, not by specific fund name, as manager track records evolve.</div><div class="ac-instruments"><div class="ac-instrument">ELSS (tax-saving, 3-year lock-in)</div><div class="ac-instrument">Hybrid / Balanced Advantage Funds</div><div class="ac-instrument">Index funds (passive, low-cost)</div><div class="ac-instrument">Flexi-cap funds</div><div class="ac-instrument">Debt / Liquid funds for parking</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">10 – 30%</div></div><div class="ac-risk-badge risk-med">Medium Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">International</div><div class="ac-tag">Currency Hedge</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">USD-denominated assets are a structural hedge against rupee depreciation over long horizons. Access via Indian feeder funds requires no overseas accounts and remains within Indian regulatory limits.</div><div class="ac-instruments"><div class="ac-instrument">Motilal Oswal S&P 500 Fund</div><div class="ac-instrument">Edelweiss US Technology ETF</div><div class="ac-instrument">Global equity feeder MFs</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">5 – 15%</div></div><div class="ac-risk-badge risk-med">Medium Risk</div></div>
+  </div>
+  <div class="asset-card">
+    <div class="ac-left"><div><div class="ac-icon-wrap"></div><div class="ac-class-name">Alternatives</div><div class="ac-tag">Premium Yield</div></div></div>
+    <div class="ac-mid"><div class="ac-desc">REITs for real estate income without direct ownership, InvITs for infrastructure yield, and curated P2P lending platforms for higher fixed returns. These are sized small and used strategically — not for core allocation.</div><div class="ac-instruments"><div class="ac-instrument">Nexus Select Trust REIT</div><div class="ac-instrument">IndiGrid InvIT</div><div class="ac-instrument">P2P Lending (Grip, LendenClub)</div><div class="ac-instrument">Structured notes (corpus &gt; ₹50L)</div></div></div>
+    <div class="ac-right"><div class="ac-range-wrap"><div class="ac-range-label">Typical Allocation</div><div class="ac-range-val">2 – 10%</div></div><div class="ac-risk-badge risk-med">Medium Risk</div></div>
+  </div>
+</div>
+
+<!-- comparison table -->
+<div class="compare-section">
+  <div class="eyebrow">Quick Reference</div>
+  <h2 class="section-title">Asset class<br><em>at a glance.</em></h2>
+  <table>
+    <thead><tr><th>Asset Class</th><th>Liquidity</th><th>Risk</th><th>Expected Return</th><th>Tax Treatment</th><th>Min Entry</th></tr></thead>
+    <tbody>
+      <tr><td>Real Estate</td><td><span class="tag-pill tag-red">Illiquid</span></td><td><span class="tag-pill tag-gold">Medium</span></td><td>10–15% p.a.</td><td>LTCG + Indexation</td><td>₹20L+</td></tr>
+      <tr><td>Equities</td><td><span class="tag-pill tag-green">Liquid</span></td><td><span class="tag-pill tag-red">High</span></td><td>12–20% p.a.</td><td>LTCG 10% above ₹1L</td><td>₹500</td></tr>
+      <tr><td>Gold (SGBs)</td><td><span class="tag-pill tag-gold">Semi</span></td><td><span class="tag-pill tag-green">Low</span></td><td>8–12% p.a.</td><td>Tax-free on maturity</td><td>₹6,000</td></tr>
+      <tr><td>Fixed Deposits</td><td><span class="tag-pill tag-green">Liquid</span></td><td><span class="tag-pill tag-green">Low</span></td><td>7–8% p.a.</td><td>Income tax slab rate</td><td>₹1,000</td></tr>
+      <tr><td>G-Sec Bonds</td><td><span class="tag-pill tag-gold">Semi</span></td><td><span class="tag-pill tag-green">Low</span></td><td>7–7.5% p.a.</td><td>LTCG or income tax</td><td>₹10,000</td></tr>
+      <tr><td>Mutual Funds</td><td><span class="tag-pill tag-green">Liquid</span></td><td><span class="tag-pill tag-gold">Varies</span></td><td>8–18% p.a.</td><td>LTCG / STCG by type</td><td>₹500 SIP</td></tr>
+      <tr><td>International MFs</td><td><span class="tag-pill tag-green">Liquid</span></td><td><span class="tag-pill tag-gold">Medium</span></td><td>10–15% USD p.a.</td><td>Debt fund taxation</td><td>₹1,000</td></tr>
+      <tr><td>REITs / InvITs</td><td><span class="tag-pill tag-green">Liquid</span></td><td><span class="tag-pill tag-gold">Medium</span></td><td>7–10% yield</td><td>Dividend + LTCG</td><td>₹300–500</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="padding:6rem 5rem;text-align:center;border-top:1px solid var(--rule);">
+  <h2 style="font-family:var(--serif);font-size:clamp(2rem,4vw,3.5rem);font-weight:300;color:var(--text-primary);margin-bottom:1.2rem;">Ready to see your<br><em style="color:var(--gold-md);font-style:italic;">personalised mix?</em></h2>
+  <p style="font-size:0.92rem;color:var(--fog);font-weight:300;max-width:440px;margin:0 auto 2.5rem;line-height:1.85;">Enter your corpus and receive a complete allocation across these 12 asset classes — calibrated to you.</p>
+  <a href="index.html#start" class="btn-primary" style="color:#EDE9DF!important;">Build My Blueprint →</a>
+</div>
+
+<footer class="main-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-wordmark">Hierarchy.</span>
+      <p class="footer-strapline">India&#x2019;s first AI-powered wealth architecture platform. 12 asset classes. 60 seconds. Zero PAN required.</p>
+      <p class="footer-sebi">SEBI Disclaimer: Educational information only. Not SEBI-registered investment advice.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Product</span>
+      <ul class="footer-links">
+        <li><a href="how-it-works.html">How It Works</a></li>
+        <li><a href="assets.html">Asset Classes</a></li>
+        <li><a href="index.html#start">Build Blueprint</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Resources</span>
+      <ul class="footer-links">
+        <li><a href="#">SGB Guide</a></li>
+        <li><a href="#">FD Laddering</a></li>
+        <li><a href="#">ELSS Tax Saving</a></li>
+        <li><a href="#">NRI Investing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Company</span>
+      <ul class="footer-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="about.html">Contact</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&#169; 2026 Hierarchy Wealth Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclosures</a>
+    </div>
+  </div>
+</footer>
+<script src="js/app.js"></script>
+
+<!-- Floating AI Advisor Button -->
+<a href="advisor.html" id="advisor-float" style="
+  position:fixed; bottom:2rem; right:2rem; z-index:700;
+  width:56px; height:56px; border-radius:50%;
+  background:var(--forest); border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 24px rgba(24,28,16,0.18);
+  transition:all 0.3s; cursor:none;
+  text-decoration:none;
+" onmouseover="this.style.background='var(--gold)';this.style.transform='scale(1.08)'" 
+   onmouseout="this.style.background='var(--forest)';this.style.transform='scale(1)'">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="12" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="15" cy="10" r="1" fill="#C49A2A"/>
+  </svg>
+  <div style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#3A6E48;border:2px solid var(--parchment);animation:breathe 2s ease-in-out infinite;"></div>
+</a>
+
+</body>
+</html>

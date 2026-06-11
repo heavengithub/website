@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sign In — Hierarchy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+body{background:#0F1109;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.auth-container{width:100%;max-width:420px;}
+.auth-header{padding:2rem 0 1.5rem;text-align:left;}
+.auth-logo{font-family:'Cormorant',serif;font-size:2.2rem;font-weight:300;color:#E8E4D8;}
+.auth-logo em{color:#B8900C;font-style:normal;}
+.auth-tagline{font-size:.65rem;color:rgba(232,228,216,.35);margin-top:.3rem;letter-spacing:.04em;}
+.auth-card{background:#F7F4EE;padding:2rem 1.8rem 2.5rem;}
+.auth-title{font-family:'Cormorant',serif;font-size:1.7rem;font-weight:300;color:#161A0F;line-height:1.18;margin-bottom:.3rem;}
+.auth-title em{font-style:italic;color:#B8900C;}
+.auth-sub{font-size:.68rem;color:#787969;font-weight:300;line-height:1.65;margin-bottom:1.2rem;}
+.soc-btn{display:flex;align-items:center;gap:.7rem;width:100%;padding:.78rem 1rem;border:1.5px solid rgba(22,26,15,.13);background:#FDFCFA;font-family:'Jost',sans-serif;font-size:.74rem;font-weight:500;color:#161A0F;cursor:pointer;transition:all .18s;margin-bottom:.5rem;}
+.soc-btn:hover{border-color:rgba(138,102,8,.35);background:#EDEADE;}
+.soc-btn.dark{background:#161A0F;border-color:#161A0F;color:#E8E4D8;}
+.soc-btn.dark:hover{background:#414637;}
+.soc-btn svg{width:18px;height:18px;flex-shrink:0;}
+.divider{display:flex;align-items:center;gap:.6rem;color:#A5A696;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;margin:1rem 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(22,26,15,.08);}
+.form-group{margin-bottom:.55rem;}
+.form-label{display:block;font-size:.52rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8A6608;margin-bottom:.22rem;}
+.form-input{width:100%;background:#FDFCFA;border:1.5px solid rgba(22,26,15,.13);color:#161A0F;font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.72rem .88rem;outline:none;transition:border-color .18s;}
+.form-input:focus{border-color:#B8900C;}
+.form-input::placeholder{color:#A5A696;}
+.form-err{font-size:.64rem;color:#aa2222;min-height:1rem;margin:.3rem 0;}
+.submit-btn{width:100%;padding:.84rem;background:#161A0F;color:#E8E4D8;border:none;font-family:'Jost',sans-serif;font-size:.64rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s;margin-top:.3rem;}
+.submit-btn:hover{background:#B8900C;}
+.auth-footer{font-size:.54rem;color:#A5A696;text-align:center;margin-top:1rem;line-height:1.65;}
+.link-btn{font-size:.62rem;color:#8A6608;background:none;border:none;cursor:pointer;font-family:'Jost',sans-serif;text-decoration:underline;padding:0;margin-top:.6rem;display:inline-block;}
+/* Steps */
+.step{display:none;}
+.step.active{display:block;}
+/* Strength bar */
+.pw-bar-track{height:3px;background:#E2DDD4;margin:.3rem 0 .1rem;}
+.pw-bar-fill{height:100%;width:0;transition:width .3s,background .3s;}
+.pw-bar-label{font-size:.52rem;color:#A5A696;}
+/* Loader */
+.loader-overlay{display:none;position:fixed;inset:0;background:rgba(247,244,238,.9);backdrop-filter:blur(12px);align-items:center;justify-content:center;flex-direction:column;gap:.6rem;z-index:100;}
+.loader-overlay.on{display:flex;}
+.loader-spin{width:26px;height:26px;border:1.5px solid rgba(138,102,8,.18);border-top-color:#B8900C;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:#787969;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#161A0F;color:#E8E4D8;padding:.5rem 1rem;font-size:.64rem;font-family:'Jost',sans-serif;z-index:9999;display:none;}
+.toast.on{display:block;}
+</style>
+</head>
+<body>
+
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div><div class="loader-text" id="loader-text">Loading...</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="auth-container">
+  <div class="auth-header">
+    <div class="auth-logo">Hierarchy<em>.</em></div>
+    <div class="auth-tagline">Wealth Intelligence Platform</div>
+  </div>
+  <div class="auth-card">
+
+    <!-- STEP 1: Sign up / Sign in -->
+    <div class="step active" id="step-auth">
+      <div class="auth-title">Sign in to your<br><em>wealth platform.</em></div>
+      <div class="auth-sub">Same account works on web and app.</div>
+      <button type="button" class="soc-btn" onclick="googleSignIn()">
+        <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <button type="button" class="soc-btn dark" onclick="appleSignIn()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.39-1.32 2.76-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        Continue with Apple
+      </button>
+      <div class="divider">or</div>
+      <div class="auth-toggle" style="display:flex;border:1.5px solid rgba(22,26,15,.13);overflow:hidden;margin-bottom:.3rem">
+          <button type="button" class="at-btn" id="wat-email" style="flex:1;padding:.52rem;background:#161A0F;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#E8E4D8;cursor:pointer;transition:all .15s" onclick="wToggle('email')">Email</button>
+          <button type="button" class="at-btn" id="wat-phone" style="flex:1;padding:.52rem;background:transparent;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#787969;cursor:pointer;transition:all .15s" onclick="wToggle('phone')">Phone</button>
+        </div>
+        <div class="form-group" id="wfg-email"><label class="form-label">Email</label><input type="email" class="form-input" id="auth-email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')document.getElementById('auth-name').focus()"/></div>
+        <div class="form-group" id="wfg-phone" style="display:none"><label class="form-label">Phone Number</label><div style="display:flex;gap:.35rem"><input type="text" class="form-input" value="+91" style="width:58px;text-align:center;flex-shrink:0;color:#787969" readonly/><input type="tel" class="form-input" id="auth-phone" placeholder="98765 43210" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onkeydown="if(event.key==='Enter')document.getElementById('auth-name').focus()"/></div></div>
+      <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" id="auth-name" placeholder="Your full name" onkeydown="if(event.key==='Enter')startAuth()"/></div>
+      <div class="form-err" id="auth-err"></div>
+      <button type="button" class="submit-btn" onclick="startAuth()">Continue &rarr;</button>
+        <div style="text-align:center;margin-top:.8rem">
+          <span style="font-size:.6rem;color:#A5A696">Already have an account? </span>
+          <button type="button" class="link-btn" onclick="showStep('step-returning')" style="display:inline">Sign in</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: Verify OTP -->
+    <div class="step" id="step-verify">
+      <div class="auth-title">Check your<br><em>inbox.</em></div>
+      <div class="auth-sub" id="verify-msg">We sent a 6-digit code to your email.</div>
+      <div class="form-group"><label class="form-label">Verification Code</label><input type="text" class="form-input" id="verify-code" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:.25em;font-size:1.1rem;text-align:center" onkeydown="if(event.key==='Enter')verifyCode()"/></div>
+      <div class="form-err" id="verify-err"></div>
+      <button type="button" class="submit-btn" onclick="verifyCode()">Verify &rarr;</button>
+      <button type="button" class="link-btn" onclick="resendOTP()">Resend code</button>
+    </div>
+
+    <!-- STEP 3: Set password -->
+    <div class="step" id="step-password">
+      <div class="auth-title">Create your<br><em>password.</em></div>
+      <div class="auth-sub">Set a secure password to complete registration.</div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="pw1" placeholder="Min 8 characters" oninput="checkStrength()" onkeydown="if(event.key==='Enter')document.getElementById('pw2').focus()"/></div>
+      <div class="pw-bar-track"><div class="pw-bar-fill" id="pw-bar"></div></div>
+      <div class="pw-bar-label" id="pw-label"></div>
+      <div class="form-group" style="margin-top:.5rem"><label class="form-label">Confirm</label><input type="password" class="form-input" id="pw2" placeholder="Repeat password" onkeydown="if(event.key==='Enter')setPassword()"/></div>
+      <div class="form-err" id="pw-err"></div>
+      <button type="button" class="submit-btn" onclick="setPassword()">Complete Registration &rarr;</button>
+    </div>
+
+    <!-- STEP 4: Login (returning user) -->
+    <div class="step" id="step-login">
+      <div class="auth-title">Welcome<br><em>back.</em></div>
+      <div class="auth-sub" id="login-msg">Enter your password.</div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="login-pw" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="form-err" id="login-err"></div>
+      <button type="button" class="submit-btn" onclick="doLogin()">Sign In &rarr;</button>
+      <button type="button" class="link-btn" onclick="showStep('step-auth')">Use a different account</button>
+    </div>
+
+    
+    <!-- STEP: Returning user direct login -->
+    <div class="step" id="step-returning">
+      <div class="auth-title">Welcome<br><em>back.</em></div>
+      <div class="auth-sub">Sign in with your email or phone and password.</div>
+      <div class="auth-toggle" style="display:flex;border:1.5px solid rgba(22,26,15,.13);overflow:hidden;margin-bottom:.5rem">
+        <button type="button" id="rt-email" style="flex:1;padding:.52rem;background:#161A0F;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#E8E4D8;cursor:pointer" onclick="rToggle('email')">Email</button>
+        <button type="button" id="rt-phone" style="flex:1;padding:.52rem;background:transparent;border:none;font-family:'Jost',sans-serif;font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#787969;cursor:pointer" onclick="rToggle('phone')">Phone</button>
+      </div>
+      <div class="form-group" id="rfg-email">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="ret-email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')document.getElementById('ret-pw').focus()"/>
+      </div>
+      <div class="form-group" id="rfg-phone" style="display:none">
+        <label class="form-label">Phone</label>
+        <div style="display:flex;gap:.35rem">
+          <input type="text" class="form-input" value="+91" style="width:58px;text-align:center;flex-shrink:0;color:#787969" readonly/>
+          <input type="tel" class="form-input" id="ret-phone" placeholder="98765 43210" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" onkeydown="if(event.key==='Enter')document.getElementById('ret-pw').focus()"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="ret-pw" placeholder="Your password" onkeydown="if(event.key==='Enter')doReturnLogin()"/>
+      </div>
+      <div class="form-err" id="ret-err"></div>
+      <button type="button" class="submit-btn" onclick="doReturnLogin()">Sign In &rarr;</button>
+      <div style="text-align:center;margin-top:.8rem">
+        <span style="font-size:.6rem;color:#A5A696">New here? </span>
+        <button type="button" class="link-btn" onclick="showStep('step-auth')" style="display:inline">Create account</button>
+      </div>
+    </div>
+
+    <div class="auth-footer">By continuing you agree to our Terms of Service and Privacy Policy.<br/>We never share your financial data.</div>
+  </div>
+</div>
+
+<script>
+var API = 'http://localhost:3001';
+var SESSION_KEY = 'h_web_session';
+var pendingEmail = '';
+var pendingName = '';
+
+// Check if already logged in
+var existing = null;
+try { existing = JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch(e) {}
+if (existing) { window.location.href = 'index.html'; }
+
+function showStep(id) {
+  document.querySelectorAll('.step').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function showLoader(t) { document.getElementById('loader').classList.add('on'); document.getElementById('loader-text').textContent = t || 'Loading...'; }
+function hideLoader() { document.getElementById('loader').classList.remove('on'); }
+function showToast(m) { var t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(function(){t.classList.remove('on');},2500); }
+
+// Google OAuth
+var GOOGLE_CLIENT_ID = '872290636399-mpinoda8q9mbcco64h4rq6ht7d0i02m0.apps.googleusercontent.com';
+
+function googleSignIn() {
+  showLoader('Connecting to Google...');
+  var redirect = window.location.origin + '/';
+  var params = new URLSearchParams({ client_id:GOOGLE_CLIENT_ID, redirect_uri:redirect, response_type:'token', scope:'openid email profile', state:'g_'+Date.now(), prompt:'select_account' });
+  var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
+  var popup = window.open(url,'g_auth','width=520,height=620,left='+Math.round((screen.width-520)/2)+',top='+Math.round((screen.height-620)/2));
+  if (!popup||popup.closed) { sessionStorage.setItem('oauth_pending','1'); window.location.href=url; return; }
+  var timer = setInterval(function() {
+    try { var u=popup.location.href; if(u.includes('access_token')){var h=new URLSearchParams(popup.location.hash.slice(1));var t=h.get('access_token');popup.close();clearInterval(timer);if(t)fetchGoogleUser(t);else hideLoader();}else if(popup.closed){clearInterval(timer);hideLoader();} } catch(e){}
+  }, 250);
+}
+
+async function fetchGoogleUser(token) {
+  try {
+    showLoader('Loading profile...');
+    var r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+token}});
+    var d = await r.json();
+    if (!d.email) throw new Error();
+    await fetch(API+'/auth/oauth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.name,email:d.email,provider:'google',avatar:(d.name||d.email)[0].toUpperCase(),platform:'web'})});
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({name:d.name||d.email.split('@')[0],email:d.email,avatar:(d.name||d.email)[0].toUpperCase(),provider:'google'}));
+    hideLoader();
+    window.location.href = 'index.html';
+  } catch(e) { hideLoader(); alert('Google sign-in failed. Try again.'); }
+}
+
+function appleSignIn() { alert('Apple Sign-In requires a backend server. Use email or Google.'); }
+
+// Email auth
+async function startAuth() {
+  var email = (document.getElementById('auth-email').value||'').trim().toLowerCase();
+  var name = (document.getElementById('auth-name').value||'').trim();
+  var err = document.getElementById('auth-err');
+  err.textContent = '';
+  if (!email||!email.includes('@')) { err.textContent='Enter a valid email.'; return; }
+  if (!name) { err.textContent='Enter your name.'; return; }
+  pendingEmail = email; pendingName = name;
+  showLoader('Sending verification code...');
+  try {
+    var r = await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:email,platform:'web'})});
+    var d = await r.json();
+    hideLoader();
+    if (!r.ok) { err.textContent=d.error||'Error.'; return; }
+    if (d.action==='login') { document.getElementById('login-msg').textContent='Welcome back, '+name+'. Enter your password for '+email; showStep('step-login'); return; }
+    document.getElementById('verify-msg').textContent='We sent a 6-digit code to '+email+'. Check your inbox and spam.';
+    document.getElementById('verify-code').value='';
+    showStep('step-verify');
+  } catch(e) { hideLoader(); err.textContent='Server not reachable. Is it running?'; }
+}
+
+async function verifyCode() {
+  var code = (document.getElementById('verify-code').value||'').trim();
+  var err = document.getElementById('verify-err'); err.textContent = '';
+  if (code.length!==6) { err.textContent='Enter the 6-digit code.'; return; }
+  showLoader('Verifying...');
+  try {
+    var endpoint, body;
+    if (pendingProvider === 'phone') {
+      endpoint = API + '/auth/phone/verify-otp';
+      body = JSON.stringify({ phone: pendingPhone, otp: code });
+    } else {
+      endpoint = API + '/auth/verify';
+      body = JSON.stringify({ email: pendingEmail, code: code });
+    }
+    var r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:body });
+    var d = await r.json(); hideLoader();
+    if (!r.ok) { err.textContent=d.error||'Failed.'; return; }
+    showStep('step-password');
+  } catch(e) { hideLoader(); err.textContent='Connection error.'; }
+}
+
+async function resendOTP() {
+  showLoader('Resending...');
+  try {
+    await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:pendingName,email:pendingEmail,platform:'web'})});
+    hideLoader();
+    showToast('New code sent.');
+    document.getElementById('verify-code').value='';
+  } catch(e) { hideLoader(); showToast('Failed to resend.'); }
+}
+
+function checkStrength() {
+  var pw=document.getElementById('pw1').value,bar=document.getElementById('pw-bar'),lbl=document.getElementById('pw-label'),score=0;
+  if(pw.length>=8)score++;if(/[A-Z]/.test(pw))score++;if(/[0-9]/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;
+  var c=['#aa2222','#B8900C','#B8900C','#2F6040'],l=['Too short','Fair','Good','Strong'];
+  bar.style.width=(score*25)+'%';bar.style.background=c[score-1]||'#E2DDD4';
+  lbl.textContent=pw.length?(l[score-1]||''):'';lbl.style.color=c[score-1]||'#A5A696';
+}
+
+async function setPassword() {
+  var pw1=document.getElementById('pw1').value,pw2=document.getElementById('pw2').value;
+  var err=document.getElementById('pw-err'); err.textContent='';
+  if(pw1.length<8){err.textContent='Min 8 characters.';return;}
+  if(pw1!==pw2){err.textContent='Passwords do not match.';return;}
+  showLoader('Creating account...');
+  try {
+    var pwUrl = pendingProvider==='phone' ? API+'/auth/phone/set-password' : API+'/auth/set-password';
+    var pwBody = pendingProvider==='phone' ? {phone:pendingPhone,password:pw1,platform:'web'} : {email:pendingEmail,password:pw1,platform:'web'};
+    var r=await fetch(pwUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pwBody)});
+    var d=await r.json();hideLoader();
+    if(!r.ok){err.textContent=d.error||'Error.';return;}
+    sessionStorage.setItem(SESSION_KEY,JSON.stringify({name:d.user.name,email:d.user.email,avatar:d.user.avatar,provider:'email'}));
+    window.location.href='index.html';
+  }catch(e){hideLoader();err.textContent='Connection error.';}
+}
+
+async function doLogin() {
+  var pw=document.getElementById('login-pw').value;
+  var err=document.getElementById('login-err');err.textContent='';
+  if(!pw){err.textContent='Enter your password.';return;}
+  showLoader('Signing in...');
+  try {
+    var loginUrl = pendingProvider==='phone' ? API+'/auth/phone/login' : API+'/auth/login';
+    var loginBody = pendingProvider==='phone' ? {phone:pendingPhone,password:pw,platform:'web'} : {email:pendingEmail,password:pw,platform:'web'};
+    var r=await fetch(loginUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(loginBody)});
+    var d=await r.json();hideLoader();
+    if(!r.ok){err.textContent=d.error||'Failed.';return;}
+    sessionStorage.setItem(SESSION_KEY,JSON.stringify({name:d.user.name,email:d.user.email,avatar:d.user.avatar,provider:d.user.provider}));
+    window.location.href='index.html';
+  }catch(e){hideLoader();err.textContent='Connection error.';}
+}
+
+
+var wAuthMode = 'email';
+function wToggle(mode) {
+  wAuthMode = mode;
+  document.getElementById('wat-email').style.background = mode==='email' ? '#161A0F' : 'transparent';
+  document.getElementById('wat-email').style.color = mode==='email' ? '#E8E4D8' : '#787969';
+  document.getElementById('wat-phone').style.background = mode==='phone' ? '#161A0F' : 'transparent';
+  document.getElementById('wat-phone').style.color = mode==='phone' ? '#E8E4D8' : '#787969';
+  document.getElementById('wfg-email').style.display = mode==='email' ? '' : 'none';
+  document.getElementById('wfg-phone').style.display = mode==='phone' ? '' : 'none';
+}
+
+// Override startAuth to handle phone
+var _origStartAuth = startAuth;
+startAuth = async function() {
+  var name = (document.getElementById('auth-name').value||'').trim();
+  var err = document.getElementById('auth-err'); err.textContent='';
+  if (!name) { err.textContent='Enter your name.'; return; }
+
+  var email = '';
+  var phone = null;
+
+  if (wAuthMode === 'phone') {
+    var ph = (document.getElementById('auth-phone').value||'').replace(/[^0-9]/g,'');
+    if (ph.length !== 10) { err.textContent='Enter a valid 10-digit number.'; return; }
+    var fullPhone = '+91' + ph;
+    pendingEmail = null; pendingName = name; pendingPhone = fullPhone; pendingProvider = 'phone';
+    showLoader('Sending OTP to ' + fullPhone + '...');
+    try {
+      var r = await fetch(API+'/auth/phone/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:fullPhone,name:name,platform:'web'})});
+      var d = await r.json(); hideLoader();
+      if (!r.ok) { err.textContent=d.error||'Could not send OTP.'; return; }
+      if (d.action==='login') { document.getElementById('login-msg').textContent='Welcome back. Enter your password for '+fullPhone; showStep('step-login'); return; }
+      document.getElementById('verify-msg').textContent='We sent a 6-digit OTP to '+fullPhone+' via SMS.';
+      document.getElementById('verify-code').value='';
+      showStep('step-verify');
+    } catch(e) { hideLoader(); err.textContent='Server not reachable.'; }
+    return;
+  }
+
+  email = (document.getElementById('auth-email').value||'').trim().toLowerCase();
+  if (!email || !email.includes('@')) { err.textContent='Enter a valid email.'; return; }
+  pendingEmail = email; pendingName = name; pendingProvider = 'email';
+
+  showLoader('Sending verification code...');
+  try {
+    var r = await fetch(API+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:email,platform:'web'})});
+    var d = await r.json(); hideLoader();
+    if (!r.ok) { err.textContent=d.error||'Error.'; return; }
+    if (d.action==='login') { document.getElementById('login-msg').textContent='Welcome back. Enter your password for '+email; showStep('step-login'); return; }
+    document.getElementById('verify-msg').textContent='We sent a 6-digit code to '+email+'. Check inbox and spam.';
+    document.getElementById('verify-code').value='';
+    showStep('step-verify');
+  } catch(e) { hideLoader(); err.textContent='Server not reachable.'; }
+};
+var pendingPhone = null;
+var pendingProvider = "email";
+
+
+var retMode = 'email';
+function rToggle(mode) {
+  retMode = mode;
+  document.getElementById('rt-email').style.background = mode==='email' ? '#161A0F' : 'transparent';
+  document.getElementById('rt-email').style.color = mode==='email' ? '#E8E4D8' : '#787969';
+  document.getElementById('rt-phone').style.background = mode==='phone' ? '#161A0F' : 'transparent';
+  document.getElementById('rt-phone').style.color = mode==='phone' ? '#E8E4D8' : '#787969';
+  document.getElementById('rfg-email').style.display = mode==='email' ? '' : 'none';
+  document.getElementById('rfg-phone').style.display = mode==='phone' ? '' : 'none';
+}
+
+async function doReturnLogin() {
+  var pw = document.getElementById('ret-pw').value;
+  var err = document.getElementById('ret-err'); err.textContent = '';
+  if (!pw) { err.textContent = 'Enter your password.'; return; }
+
+  var loginUrl, loginBody;
+  if (retMode === 'phone') {
+    var ph = (document.getElementById('ret-phone').value||'').replace(/[^0-9]/g,'');
+    if (ph.length !== 10) { err.textContent = 'Enter 10-digit number.'; return; }
+    loginUrl = API + '/auth/phone/login';
+    loginBody = { phone: '+91' + ph, password: pw, platform: 'web' };
+  } else {
+    var email = (document.getElementById('ret-email').value||'').trim().toLowerCase();
+    if (!email || !email.includes('@')) { err.textContent = 'Enter valid email.'; return; }
+    loginUrl = API + '/auth/login';
+    loginBody = { email: email, password: pw, platform: 'web' };
+  }
+
+  showLoader('Signing in...');
+  try {
+    var r = await fetch(loginUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(loginBody) });
+    var d = await r.json(); hideLoader();
+    if (!r.ok) { err.textContent = d.error || 'Sign in failed.'; return; }
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ name:d.user.name, email:d.user.email, avatar:d.user.avatar, provider:d.user.provider }));
+    window.location.href = 'index.html';
+  } catch(e) { hideLoader(); err.textContent = 'Server not reachable.'; }
+}
+
+// Handle OAuth redirect
+var hash=new URLSearchParams(window.location.hash.slice(1));
+var tk=hash.get('access_token');
+if(tk&&sessionStorage.getItem('oauth_pending')){sessionStorage.removeItem('oauth_pending');fetchGoogleUser(tk);}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>About — Hierarchy</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.page-hero{min-height:55vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 5rem 5rem;position:relative;overflow:hidden;border-bottom:1px solid var(--rule);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(to bottom,transparent,black 40%);}
+.page-title{font-family:var(--serif);font-size:clamp(3rem,6vw,6rem);font-weight:300;line-height:1.05;color:var(--text-primary);position:relative;z-index:2;max-width:700px;}
+.page-title em{font-style:italic;color:var(--gold-md);}
+.breadcrumb{font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dust);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.6rem;position:relative;z-index:2;}
+.breadcrumb a{color:var(--gold-md);text-decoration:none;}
+.mission{display:grid;grid-template-columns:1fr 1fr;min-height:60vh;border-bottom:1px solid var(--rule);}
+.mission-left{padding:6rem 5rem;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;}
+.mission-right{padding:6rem 5rem;display:flex;flex-direction:column;justify-content:center;}
+.big-quote{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.8rem);font-weight:300;line-height:1.35;color:var(--text-primary);margin-bottom:2rem;}
+.big-quote em{font-style:italic;color:var(--gold-md);}
+.values{padding:6rem 5rem;background:var(--cream);border-bottom:1px solid var(--rule);}
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:3rem;}
+.val-tile{background:var(--cream);padding:2.5rem 2rem;}
+.val-num{font-family:var(--serif);font-size:3rem;font-weight:300;color:rgba(201,168,76,0.2);line-height:1;margin-bottom:1rem;}
+.val-title{font-size:0.82rem;font-weight:500;color:var(--slate);margin-bottom:0.6rem;letter-spacing:0.03em;}
+.val-desc{font-size:0.8rem;line-height:1.75;color:var(--fog);font-weight:300;}
+.contact{padding:6rem 5rem;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;border-bottom:1px solid var(--rule);}
+.contact-form{display:flex;flex-direction:column;gap:1rem;}
+@media(max-width:900px){
+  .page-hero{padding:0 2rem 4rem;}
+  .mission{grid-template-columns:1fr;}
+  .mission-left{padding:5rem 2rem;border-right:none;border-bottom:1px solid var(--rule);}
+  .mission-right{padding:4rem 2rem;}
+  .values{padding:5rem 2rem;}
+  .values-grid{grid-template-columns:1fr 1fr;}
+  .contact{grid-template-columns:1fr;padding:5rem 2rem;gap:3rem;}
+}
+@media(max-width:500px){.values-grid{grid-template-columns:1fr;}}
+</style>
+
+</head>
+<body>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<nav class="main-nav">
+  <a href="index.html" class="nav-logo">Hierarchy<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="assets.html">Asset Classes</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="advisor.html">AI Advisor</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cta" id="nav-account" onclick="toggleAccountMenu()" style="position:relative">Account</button><div id="account-menu" style="display:none;position:absolute;top:100%;right:0;background:#FDFCFA;border:1px solid rgba(22,26,15,.1);padding:.6rem 0;min-width:160px;z-index:100;margin-top:.4rem"><div id="acc-name" style="padding:.4rem 1rem;font-size:.68rem;font-weight:500;color:#161A0F;border-bottom:1px solid rgba(22,26,15,.07)"></div><div id="acc-email" style="padding:.3rem 1rem .5rem;font-size:.58rem;color:#787969;border-bottom:1px solid rgba(22,26,15,.07)"></div><a href="dashboard.html" style="display:block;padding:.45rem 1rem;font-size:.62rem;color:#414637;text-decoration:none">Dashboard</a><div onclick="webLogout()" style="padding:.45rem 1rem;font-size:.62rem;color:#7A2626;cursor:pointer">Sign Out</div></div>
+    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="hero-grid"></div>
+  <div class="breadcrumb"><a href="index.html">Hierarchy</a> <span style="color:rgba(255,255,255,0.15);">/</span> About</div>
+  <h1 class="page-title">Built to solve<br>a real <em>blind spot.</em></h1>
+  <p style="margin-top:1.5rem;font-size:1rem;line-height:1.85;color:var(--fog);max-width:520px;font-weight:300;position:relative;z-index:2;">Every wealth tool in India tells you where to invest in the stock market. None of them tell you where to invest your entire wealth.</p>
+</div>
+
+<div class="mission">
+  <div class="mission-left">
+    <div class="eyebrow">Our Mission</div>
+    <div class="big-quote">Wealth in India exists across <em>many forms.</em> We built a tool that sees all of them.</div>
+    <p class="section-body" style="max-width:460px;">Most Indians hold wealth in FDs, gold, property, and equities — not just one. Yet every financial planning tool only addresses market instruments. Hierarchy was built to close that gap: to treat land, gold, fixed deposits, and equities as parts of a single, unified portfolio — and to give every investor a rational allocation across all of them.</p>
+  </div>
+  <div class="mission-right">
+    <div style="display:flex;flex-direction:column;gap:2rem;">
+      <div style="padding:2rem;border:1px solid var(--rule);border-left:3px solid var(--gold-md);">
+        <div style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-md);margin-bottom:0.6rem;">The Problem</div>
+        <div style="font-size:0.88rem;line-height:1.8;color:var(--fog);font-weight:300;">A first-generation business owner in Ahmedabad has ₹2 crore across land, FDs, and a demat account. No tool has ever given them a unified view — or told them if their allocation makes sense.</div>
+      </div>
+      <div style="padding:2rem;border:1px solid var(--rule);border-left:3px solid var(--green);">
+        <div style="font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--green);margin-bottom:0.6rem;">Our Answer</div>
+        <div style="font-size:0.88rem;line-height:1.8;color:var(--fog);font-weight:300;">Input your total investable capital. Receive a complete diversification blueprint that spans land, gold, equities, bonds, FDs, and alternatives — with exact rupee amounts and specific instruments recommended.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="values">
+  <div class="eyebrow">Principles</div>
+  <h2 class="section-title">What we stand for.</h2>
+  <div class="values-grid">
+    <div class="val-tile fade-up"><div class="val-num">01</div><div class="val-title">Completeness over convenience</div><div class="val-desc">It's easier to build a tool that only covers stocks and MFs. We chose to include the hard ones — land, gold, structured products — because incomplete advice is worse than none.</div></div>
+    <div class="val-tile fade-up"><div class="val-num">02</div><div class="val-title">India-first, always</div><div class="val-desc">Indian tax laws, FEMA, SGBs, NRE/NRO, city-tier real estate — we build for the actual Indian investor, not a generic global template.</div></div>
+    <div class="val-tile fade-up"><div class="val-num">03</div><div class="val-title">No hidden agenda</div><div class="val-desc">We don't earn commissions on fund recommendations. Our analysis is allocation-first, instrument-second. We recommend categories, not products we're paid to push.</div></div>
+    <div class="val-tile fade-up"><div class="val-num">04</div><div class="val-title">Privacy by design</div><div class="val-desc">No PAN. No Aadhaar. No bank account details. You give us a number and preferences. We give you a strategy. Nothing more is required.</div></div>
+    <div class="val-tile fade-up"><div class="val-num">05</div><div class="val-title">Honesty about limits</div><div class="val-desc">We're an allocation tool, not an investment advisor. We tell you the optimal structure — execution is yours, with optional help from our verified advisor network.</div></div>
+    <div class="val-tile fade-up"><div class="val-num">06</div><div class="val-title">Built to evolve</div><div class="val-desc">Markets change. Tax laws change. Asset classes emerge. Hierarchy's recommendations update continuously — your blueprint is never static.</div></div>
+  </div>
+</div>
+
+<div class="contact">
+  <div>
+    <div class="eyebrow">Get In Touch</div>
+    <h2 class="section-title">Questions,<br>partnerships, or<br><em>just a conversation.</em></h2>
+    <p class="section-body" style="max-width:380px;margin-top:1rem;">We're a small team that cares deeply about this problem. Reach out — we read everything.</p>
+    <div style="margin-top:2.5rem;display:flex;flex-direction:column;gap:1rem;">
+      <div style="font-size:0.78rem;color:var(--fog);font-weight:300;"> <span style="color:var(--gold-md);">hello@hierarchy.in</span></div>
+      <div style="font-size:0.78rem;color:var(--fog);font-weight:300;"> Ahmedabad, Gujarat, India</div>
+    </div>
+  </div>
+  <div class="contact-form">
+    <div><div class="field-label">Your Name</div><input type="text" placeholder="Arjun Sharma" class="field-input"/></div>
+    <div><div class="field-label">Email</div><input type="email" placeholder="arjun@example.com" class="field-input"/></div>
+    <div><div class="field-label">Message</div><textarea placeholder="Tell us what's on your mind…" class="field-input" style="height:130px;resize:vertical;font-family:var(--sans);"></textarea></div>
+    <button class="btn-primary" style="color:#EDE9DF!important;">Send Message →</button>
+  </div>
+</div>
+
+<footer class="main-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="footer-wordmark">Hierarchy.</span>
+      <p class="footer-strapline">India&#x2019;s first AI-powered wealth architecture platform. 12 asset classes. 60 seconds. Zero PAN required.</p>
+      <p class="footer-sebi">SEBI Disclaimer: Educational information only. Not SEBI-registered investment advice.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Product</span>
+      <ul class="footer-links">
+        <li><a href="how-it-works.html">How It Works</a></li>
+        <li><a href="assets.html">Asset Classes</a></li>
+        <li><a href="index.html#start">Build Blueprint</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Resources</span>
+      <ul class="footer-links">
+        <li><a href="#">SGB Guide</a></li>
+        <li><a href="#">FD Laddering</a></li>
+        <li><a href="#">ELSS Tax Saving</a></li>
+        <li><a href="#">NRI Investing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Company</span>
+      <ul class="footer-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="about.html">Contact</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&#169; 2026 Hierarchy Wealth Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclosures</a>
+    </div>
+  </div>
+</footer>
+<script src="js/app.js"></script>
+
+<!-- Floating AI Advisor Button -->
+<a href="advisor.html" id="advisor-float" style="
+  position:fixed; bottom:2rem; right:2rem; z-index:700;
+  width:56px; height:56px; border-radius:50%;
+  background:var(--forest); border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 24px rgba(24,28,16,0.18);
+  transition:all 0.3s; cursor:none;
+  text-decoration:none;
+" onmouseover="this.style.background='var(--gold)';this.style.transform='scale(1.08)'" 
+   onmouseout="this.style.background='var(--forest)';this.style.transform='scale(1)'">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="#EDE9DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="12" cy="10" r="1" fill="#C49A2A"/>
+    <circle cx="15" cy="10" r="1" fill="#C49A2A"/>
+  </svg>
+  <div style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#3A6E48;border:2px solid var(--parchment);animation:breathe 2s ease-in-out infinite;"></div>
+</a>
+
+</body>
+</html>
